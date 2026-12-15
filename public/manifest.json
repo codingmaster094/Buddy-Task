@@ -1,0 +1,21 @@
+{
+  "name": "Task Buddy",
+  "short_name": "Task Buddy",
+  "description": "Personal health care & break reminder assistant",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/avatars/doraemon.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/avatars/doraemon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
