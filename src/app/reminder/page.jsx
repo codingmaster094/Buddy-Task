@@ -85,25 +85,27 @@ function ReminderPopupContent() {
 
     function renderFrame() {
       if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        if (canvas.width !== vid.videoWidth || canvas.height !== vid.videoHeight) {
-          canvas.width = vid.videoWidth;
-          canvas.height = vid.videoHeight;
-        }
-        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = frame.data;
-
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          // Remove green-screen pixels cleanly
-          if (g > 85 && g > r * 1.15 && g > b * 1.15) {
-            data[i + 3] = 0;
+        if (vid.currentTime < 0.6) {
+          vid.currentTime = 0.6;
+        } else {
+          if (canvas.width !== vid.videoWidth || canvas.height !== vid.videoHeight) {
+            canvas.width = vid.videoWidth;
+            canvas.height = vid.videoHeight;
           }
-        }
-        ctx.putImageData(frame, 0, 0);
-        if (vid.currentTime >= 0.6) {
+          ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+          const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = frame.data;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            // Remove green-screen pixels cleanly
+            if (g > 85 && g > r * 1.15 && g > b * 1.15) {
+              data[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(frame, 0, 0);
           setCanvasReady(true);
         }
       }
@@ -173,6 +175,7 @@ function ReminderPopupContent() {
           src={activeVideoSrc}
           preload="auto"
           muted
+          loop
           playsInline
           onError={() => {
             if (activeVideoSrc !== "/clips/doraemon/water.mp4") {

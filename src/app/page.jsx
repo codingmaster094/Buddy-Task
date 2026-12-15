@@ -15,6 +15,7 @@ export default function Home() {
   const [editingTask, setEditingTask] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [webPopupTask, setWebPopupTask] = useState(null);
 
   useEffect(() => {
     const handler = (e) => {
@@ -24,6 +25,34 @@ export default function Home() {
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
+
+  // Web/Mobile poller (when not running inside Electron)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.paaniBuddy) return;
+
+    const interval = setInterval(async () => {
+      if (webPopupTask) return;
+      try {
+        const res = await fetch("/api/tasks?due=true");
+        if (!res.ok) return;
+        const json = await res.json();
+        const due = json?.data || [];
+        if (!due.length) return;
+
+        const latest = due[due.length - 1];
+        await fetch(`/api/tasks/${latest._id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "triggered" }),
+        });
+        setWebPopupTask(latest);
+      } catch {
+        // silent retry
+      }
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [webPopupTask]);
 
   async function handleInstallApp() {
     if (installPrompt) {
@@ -246,6 +275,34 @@ export default function Home() {
               fetchAll();
             }}
           />
+        )}
+        {/* Web/Mobile Character Popup (for Vercel / Browser) */}
+        {webPopupTask && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+            <div className="relative h-[520px] w-full max-w-sm overflow-hidden rounded-3xl">
+              <button
+                onClick={() => {
+                  setWebPopupTask(null);
+                  fetchAll();
+                }}
+                className="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-xs font-bold text-slate-700 shadow"
+              >
+                ✕
+              </button>
+              <iframe
+                src={`/reminder?taskId=${encodeURIComponent(
+                  webPopupTask._id
+                )}&title=${encodeURIComponent(
+                  webPopupTask.title
+                )}&video=${encodeURIComponent(
+                  webPopupTask.characterId?.videoFile ||
+                    webPopupTask.categoryId?.videoFile ||
+                    "/clips/doraemon/water.mp4"
+                )}`}
+                className="h-full w-full border-0 bg-transparent"
+              />
+            </div>
+          </div>
         )}
       </div>
     </main>
