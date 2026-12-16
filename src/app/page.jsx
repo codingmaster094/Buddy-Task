@@ -1,86 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import TaskForm from "@/components/TaskForm";
-import TaskList from "@/components/TaskList";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
-export default function Home() {
-  const [tasks, setTasks] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [characters, setCharacters] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
-  const [busyId, setBusyId] = useState(null);
+const CHARACTERS = [
+  { name: "Doraemon", img: "/avatars/doraemon.jpg" },
+  { name: "Courage", img: "/avatars/courage.jpg" },
+  { name: "Nobita", img: "/avatars/nobita.jpg" },
+  { name: "Shinchan", img: "/avatars/shinchan.webp" },
+  { name: "Tom", img: "/avatars/tom.jpg" },
+  { name: "Jerry", img: "/avatars/jerry.jpg" },
+];
+
+const FEATURES = [
+  {
+    icon: "🎬",
+    title: "Animated Character Popups",
+    desc: "Your favorite characters pop up right on your desktop or mobile screen to remind you.",
+  },
+  {
+    icon: "⏱️",
+    title: "Custom HH:MM:SS & Weekdays",
+    desc: "Set intervals down to the second and pick exact Monday–Sunday repeat days.",
+  },
+  {
+    icon: "🌙",
+    title: "Quiet Hours (DND)",
+    desc: "Automatically pause reminders during sleep or focus hours.",
+  },
+  {
+    icon: "🔥",
+    title: "Daily Streak & Offline Cache",
+    desc: "Track your daily health streak and keep viewing tasks even when offline.",
+  },
+];
+
+export default function LandingPage() {
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [webPopupTask, setWebPopupTask] = useState(null);
-  const [popupsEnabled, setPopupsEnabled] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("taskbuddy_popups_enabled");
-      if (saved !== null) setPopupsEnabled(saved === "true");
-    } catch {}
-  }, []);
-
-  function togglePopups() {
-    setPopupsEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("taskbuddy_popups_enabled", String(next));
-      } catch {}
-      return next;
-    });
-  }
-  const [quietHours, setQuietHours] = useState({
-    quietHoursEnabled: false,
-    quietStart: "22:00",
-    quietEnd: "07:00",
-  });
-  const [stats, setStats] = useState({
-    todayCount: 0,
-    totalCompleted: 0,
-    streakDays: 0,
-  });
-
-  useEffect(() => {
-    fetch("/api/stats")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.success && d.data) setStats(d.data);
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.success && d.data) {
-          setQuietHours({
-            quietHoursEnabled: Boolean(d.data.quietHoursEnabled),
-            quietStart: d.data.quietStart || "22:00",
-            quietEnd: d.data.quietEnd || "07:00",
-          });
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  async function saveQuietHours(next) {
-    setQuietHours(next);
-    try {
-      await fetch("/api/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(next),
-      });
-    } catch {
-      // silent
-    }
-  }
 
   useEffect(() => {
     const handler = (e) => {
@@ -91,394 +47,198 @@ export default function Home() {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  // Web/Mobile poller (when not running inside Electron)
-  useEffect(() => {
-    if (!popupsEnabled) return;
-    if (typeof window !== "undefined" && window.paaniBuddy) return;
-
-    const interval = setInterval(async () => {
-      if (webPopupTask) return;
-      try {
-        const res = await fetch("/api/tasks?due=true");
-        if (!res.ok) return;
-        const json = await res.json();
-        const due = json?.data || [];
-        if (!due.length) return;
-
-        const latest = due[due.length - 1];
-        await fetch(`/api/tasks/${latest._id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "triggered" }),
-        });
-        setWebPopupTask(latest);
-        if (
-          typeof Notification !== "undefined" &&
-          Notification.permission === "granted"
-        ) {
-          new Notification("Task Buddy", {
-            body: latest.title,
-            icon: latest.characterId?.avatar || "/avatars/doraemon.jpg",
-          });
-        }
-      } catch {
-        // silent retry
-      }
-    }, 15000);
-
-    return () => clearInterval(interval);
-  }, [webPopupTask, popupsEnabled]);
-
-  // Listen for close message from /reminder iframe (Vercel / Web / Mobile)
-  useEffect(() => {
-    const onMessage = (event) => {
-      if (event.data?.type === "TASK_BUDDY_CLOSE") {
-        setWebPopupTask(null);
-        fetchAll();
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-
-  async function handleInstallApp() {
-    if (
-      typeof Notification !== "undefined" &&
-      Notification.permission === "default"
-    ) {
-      await Notification.requestPermission().catch(() => {});
-    }
+  async function handleMobileInstall() {
     if (installPrompt) {
       installPrompt.prompt();
       await installPrompt.userChoice;
       setInstallPrompt(null);
     } else {
-      alert("To install on mobile: tap your browser menu (⋮ or Share) and select 'Add to Home screen'.");
+      alert(
+        "To install on Android/iOS: tap your browser menu (⋮ or Share) and select 'Add to Home screen'."
+      );
     }
   }
-
-  const fetchAll = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [tasksRes, catsRes, charsRes] = await Promise.all([
-        fetch("/api/tasks"),
-        fetch("/api/categories"),
-        fetch("/api/characters"),
-      ]);
-      const tasksData = await tasksRes.json();
-      const catsData = await catsRes.json();
-      const charsData = await charsRes.json();
-
-      if (!tasksRes.ok || !tasksData.success) {
-        throw new Error(tasksData.error || "Failed to load tasks.");
-      }
-      setTasks(tasksData.data || []);
-      try {
-        localStorage.setItem("taskbuddy_tasks_cache", JSON.stringify(tasksData.data || []));
-      } catch {}
-      if (catsRes.ok && catsData.success) {
-        setCategories(catsData.data || []);
-      }
-      if (charsRes.ok && charsData.success) {
-        setCharacters(charsData.data || []);
-      }
-    } catch (err) {
-      try {
-        const cached = localStorage.getItem("taskbuddy_tasks_cache");
-        if (cached) {
-          setTasks(JSON.parse(cached));
-          return;
-        }
-      } catch {}
-      setError(err.message || "Could not connect to server.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([fetch("/api/tasks"), fetch("/api/categories"), fetch("/api/characters")])
-      .then(async ([tRes, cRes, chRes]) => {
-        const tData = await tRes.json();
-        const cData = await cRes.json();
-        const chData = await chRes.json();
-        if (!active) return;
-        if (!tRes.ok || !tData.success) {
-          throw new Error(tData.error || "Failed to load tasks.");
-        }
-        setTasks(tData.data || []);
-        if (cRes.ok && cData.success) {
-          setCategories(cData.data || []);
-        }
-        if (chRes.ok && chData.success) {
-          setCharacters(chData.data || []);
-        }
-      })
-      .catch((err) => {
-        if (active) setError(err.message || "Could not connect to server.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function handleTogglePause(task) {
-    setBusyId(task._id);
-    const nextStatus = task.status === "paused" ? "pending" : "paused";
-    try {
-      const res = await fetch(`/api/tasks/${task._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to update status.");
-      }
-      await fetchAll();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  async function handleDelete(id) {
-    setBusyId(id);
-    try {
-      const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to delete task.");
-      }
-      await fetchAll();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  const filteredTasks =
-    selectedCategory === "all"
-      ? tasks
-      : tasks.filter((t) => t.categoryId?._id === selectedCategory);
-
-  const activeCount = tasks.filter((t) => t.status !== "paused").length;
-  const pausedCount = tasks.filter((t) => t.status === "paused").length;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-6 py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <div className="mx-auto max-w-5xl space-y-6">
-        {/* Top App Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sky-100/80 bg-white/90 px-6 py-4 shadow-md backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-              Task Buddy
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Desktop Reminder &amp; Break Assistant
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Total: {tasks.length}
-              </span>
-              <span className="rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                Active: {activeCount}
-              </span>
-              <span className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                Paused: {pausedCount}
-              </span>
-            </div>
-
-            <button
-              onClick={togglePopups}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                popupsEnabled
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                  : "border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200"
-              }`}
-            >
-              {popupsEnabled ? "🔔 Popups: ON" : "🔕 Popups: OFF"}
-            </button>
-
-            <a
-              href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
-            >
-              💻 Desktop App (.exe)
-            </a>
-
-            <button
-              onClick={handleInstallApp}
-              className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
-            >
-              📲 Mobile App
-            </button>
-
-            <button
-              onClick={() => {
-                setEditingTask(null);
-                setModalOpen(true);
-              }}
-              className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
-            >
-              + New Reminder
-            </button>
-          </div>
-        </header>
-
-        {/* Quiet Hours (DND) & Daily Streak Bar */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-            <label className="flex cursor-pointer items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
-              <input
-                type="checkbox"
-                checked={quietHours.quietHoursEnabled}
-                onChange={(e) =>
-                  saveQuietHours({
-                    ...quietHours,
-                    quietHoursEnabled: e.target.checked,
-                  })
-                }
-                className="h-4 w-4 rounded accent-sky-600"
-              />
-              <span>🌙 Quiet Hours</span>
-            </label>
-            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-              <input
-                type="time"
-                value={quietHours.quietStart}
-                onChange={(e) =>
-                  saveQuietHours({ ...quietHours, quietStart: e.target.value })
-                }
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
-              />
-              <span>to</span>
-              <input
-                type="time"
-                value={quietHours.quietEnd}
-                onChange={(e) =>
-                  saveQuietHours({ ...quietHours, quietEnd: e.target.value })
-                }
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-around rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs font-semibold shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-            <span className="text-orange-600 dark:text-orange-400">
-              🔥 Streak: {stats.streakDays}d
-            </span>
-            <span className="text-emerald-600 dark:text-emerald-400">
-              ✅ Today: {stats.todayCount}
-            </span>
-            <span className="text-sky-600 dark:text-sky-400">
-              🏆 Total: {stats.totalCompleted}
-            </span>
-          </div>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      {/* Navbar */}
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/avatars/doraemon.jpg"
+            alt="Task Buddy"
+            className="h-9 w-9 rounded-full object-cover ring-2 ring-sky-400"
+          />
+          <span className="text-lg font-bold tracking-tight">Task Buddy</span>
         </div>
 
-        {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setSelectedCategory("all")}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-              selectedCategory === "all"
-                ? "bg-sky-600 text-white shadow-sm"
-                : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800"
-            }`}
+        <div className="flex items-center gap-6 text-sm font-medium text-slate-300">
+          <a href="#features" className="hidden hover:text-white sm:inline">
+            Features
+          </a>
+          <a href="#download" className="hidden hover:text-white sm:inline">
+            Download
+          </a>
+          <Link
+            href="/dashboard"
+            className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-sky-500/25 transition hover:bg-sky-400"
           >
-            All
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat._id}
-              onClick={() => setSelectedCategory(cat._id)}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                selectedCategory === cat._id
-                  ? "bg-sky-600 text-white shadow-sm"
-                  : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800"
-              }`}
+            Open Dashboard →
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="mx-auto max-w-5xl px-6 pb-16 pt-14 text-center">
+        <span className="inline-block rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-semibold text-sky-300">
+          Personal Health &amp; Break Reminder Assistant
+        </span>
+
+        <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
+          Never Forget to{" "}
+          <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
+            Hydrate &amp; Rest
+          </span>
+        </h1>
+
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+          Task Buddy brings your favorite animated characters right to your
+          desktop and mobile screen to gently remind you to drink water, take
+          lunch, sip tea, and rest your eyes.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
+            className="rounded-2xl bg-sky-500 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-sky-500/25 transition hover:bg-sky-400"
+          >
+            💻 Download for Windows
+          </a>
+          <Link
+            href="/dashboard"
+            className="rounded-2xl border border-slate-700 bg-slate-800/80 px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+          >
+            🚀 Open Web Dashboard
+          </Link>
+        </div>
+
+        {/* Character Showcase */}
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+          {CHARACTERS.map((ch) => (
+            <div
+              key={ch.name}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3"
             >
-              {cat.name}
-            </button>
+              <img
+                src={ch.img}
+                alt={ch.name}
+                className="h-14 w-14 rounded-full object-cover object-top ring-2 ring-sky-500/40"
+              />
+              <span className="text-xs font-semibold text-slate-300">
+                {ch.name}
+              </span>
+            </div>
           ))}
         </div>
+      </section>
 
-        {/* Task Cards Grid */}
-        <TaskList
-          tasks={filteredTasks}
-          loading={loading}
-          error={error}
-          onRetry={fetchAll}
-          onEdit={(task) => {
-            setEditingTask(task);
-            setModalOpen(true);
-          }}
-          onTogglePause={handleTogglePause}
-          onDelete={handleDelete}
-          busyId={busyId}
-        />
+      {/* Download Section: Windows, Mac, Android */}
+      <section id="download" className="mx-auto max-w-5xl px-6 py-14">
+        <h2 className="text-center text-2xl font-bold sm:text-3xl">
+          Download Task Buddy
+        </h2>
+        <p className="mt-2 text-center text-sm text-slate-400">
+          Available for Desktop and Mobile devices
+        </p>
 
-        {/* Modal for Add / Edit */}
-        {modalOpen && (
-          <TaskForm
-            key={editingTask?._id || "new"}
-            categories={categories}
-            characters={characters}
-            editingTask={editingTask}
-            onClose={() => {
-              setModalOpen(false);
-              setEditingTask(null);
-            }}
-            onSaved={() => {
-              setModalOpen(false);
-              setEditingTask(null);
-              fetchAll();
-            }}
-          />
-        )}
-        {/* Web/Mobile Character Popup (for Vercel / Browser) */}
-        {webPopupTask && (
-          <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center p-3 sm:justify-end sm:p-5">
-            <div className="pointer-events-auto relative h-[420px] w-full max-w-[300px] overflow-hidden rounded-3xl">
-              <button
-                onClick={() => {
-                  setWebPopupTask(null);
-                  fetchAll();
-                }}
-                className="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-xs font-bold text-slate-700 shadow"
-              >
-                ✕
-              </button>
-              <iframe
-                src={`/reminder?taskId=${encodeURIComponent(
-                  webPopupTask._id
-                )}&title=${encodeURIComponent(
-                  webPopupTask.title
-                )}&video=${encodeURIComponent(
-                  webPopupTask.characterId?.videoFile ||
-                    webPopupTask.categoryId?.videoFile ||
-                    "/clips/doraemon/water.mp4"
-                )}`}
-                className="h-full w-full border-0 bg-transparent"
-              />
+        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          {/* Windows */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+            <div>
+              <span className="text-2xl">🪟</span>
+              <h3 className="mt-3 text-lg font-bold">Windows</h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Global desktop character popups on any window + auto-start on
+                boot.
+              </p>
             </div>
+            <a
+              href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
+              className="mt-6 block rounded-xl bg-sky-500 py-2.5 text-center text-xs font-bold text-white transition hover:bg-sky-400"
+            >
+              Download .exe (v1.0.0)
+            </a>
           </div>
-        )}
-      </div>
-    </main>
+
+          {/* Mac */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/50 p-6 opacity-80">
+            <div>
+              <span className="text-2xl">🍎</span>
+              <h3 className="mt-3 text-lg font-bold">macOS</h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Universal Apple Silicon &amp; Intel .dmg installer.
+              </p>
+            </div>
+            <span className="mt-6 block rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-center text-xs font-semibold text-slate-400">
+              Coming Soon (.dmg)
+            </span>
+          </div>
+
+          {/* Android / Mobile */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+            <div>
+              <span className="text-2xl">📱</span>
+              <h3 className="mt-3 text-lg font-bold">Android &amp; Mobile</h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Install as a mobile app with push notifications &amp; offline
+                support.
+              </p>
+            </div>
+            <button
+              onClick={handleMobileInstall}
+              className="mt-6 w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-400"
+            >
+              📲 Install Mobile App
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="mx-auto max-w-5xl px-6 py-14">
+        <h2 className="text-center text-2xl font-bold sm:text-3xl">
+          Built for Your Daily Wellness
+        </h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6"
+            >
+              <span className="text-2xl">{f.icon}</span>
+              <h3 className="mt-3 text-base font-bold">{f.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                {f.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
+        <p>
+          Task Buddy •{" "}
+          <a
+            href="https://github.com/codingmaster094/Buddy-Task"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sky-400 hover:underline"
+          >
+            GitHub
+          </a>
+        </p>
+      </footer>
+    </div>
   );
 }
