@@ -365,7 +365,8 @@ export default function Home() {
                   <img
                     src={session.user.image}
                     alt={session.user.name || "User"}
-                    className="h-6 w-6 rounded-full"
+                    referrerPolicy="no-referrer"
+                    className="h-6 w-6 rounded-full object-cover"
                   />
                 )}
                 <span className="hidden sm:inline">Sign Out</span>

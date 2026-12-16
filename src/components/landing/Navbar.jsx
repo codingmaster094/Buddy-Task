@@ -87,7 +87,8 @@ export default function Navbar() {
                 <img
                   src={session.user.image}
                   alt={session.user.name || "User"}
-                  className="h-5 w-5 rounded-full"
+                  referrerPolicy="no-referrer"
+                  className="h-5 w-5 rounded-full object-cover"
                 />
               )}
               <span>Sign Out</span>
