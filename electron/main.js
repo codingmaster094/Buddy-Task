@@ -11,7 +11,7 @@ const {
 } = require("electron");
 const path = require("path");
 
-const DEV_URL = process.env.ELECTRON_START_URL || "http://localhost:3000";
+const DEV_URL = process.env.ELECTRON_START_URL || "https://buddy-task.vercel.app";
 const POLL_INTERVAL_MS = 15000; // 15 seconds
 
 let mainWindow = null;
