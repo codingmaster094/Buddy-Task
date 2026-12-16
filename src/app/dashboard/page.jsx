@@ -534,6 +534,7 @@ export default function Home() {
                 ✕
               </button>
               <iframe
+                allow="autoplay"
                 src={`/reminder?taskId=${encodeURIComponent(
                   webPopupTask._id
                 )}&title=${encodeURIComponent(
