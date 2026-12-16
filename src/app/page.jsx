@@ -102,14 +102,14 @@ export default function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={APP_CONFIG.windowsDownloadUrl}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700 hover:text-white"
                 >
                   <Download className="h-4 w-4" />
                   Download for Windows
                 </a>
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-teal-800 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
                 >
                   Open Web App
                 </Link>
@@ -326,7 +326,7 @@ export default function LandingPage() {
                 </div>
                 <a
                   href={APP_CONFIG.windowsDownloadUrl}
-                  className="mt-6 block rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700"
+                  className="mt-6 block rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
                 >
                   Download .exe (v{APP_CONFIG.version})
                 </a>
@@ -396,13 +396,13 @@ export default function LandingPage() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a
                 href={APP_CONFIG.windowsDownloadUrl}
-                className="rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-50"
+                className="rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-50 hover:text-teal-800"
               >
                 Download for Windows
               </a>
               <Link
                 href="/dashboard"
-                className="rounded-xl border border-white/30 bg-teal-800/40 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-teal-800/60"
+                className="rounded-xl border border-white/30 bg-teal-800/40 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-teal-800/70 hover:text-white"
               >
                 Open Dashboard
               </Link>

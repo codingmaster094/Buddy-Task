@@ -112,7 +112,7 @@ export default function HeroDemo() {
               className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                 isSel
                   ? "bg-teal-600 text-white shadow-md shadow-teal-600/25"
-                  : "border border-slate-200 bg-white/80 text-slate-600 hover:bg-white dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300"
+                  : "border border-slate-200 bg-white/80 text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-teal-800 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
               }`}
             >
               {t.emoji} {t.label}
@@ -154,7 +154,7 @@ export default function HeroDemo() {
           <button
             type="button"
             onClick={() => setReaction("Awesome! Streak updated.")}
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-700"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
           >
             <Check className="h-3.5 w-3.5" />
             Yes, done
@@ -162,7 +162,7 @@ export default function HeroDemo() {
           <button
             type="button"
             onClick={() => setReaction("Snoozed for 5 minutes.")}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-800 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
           >
             <Clock className="h-3.5 w-3.5" />
             Later
