@@ -358,20 +358,7 @@ export default function TaskForm({
               maxLength={120}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
             />
-            {presets.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {presets.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setTitle(preset)}
-                    className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-medium text-sky-800 transition hover:bg-sky-100"
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
-            )}
+            {presets.length > 0 && null}
           </div>
 
           {/* Schedule Type */}

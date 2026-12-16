@@ -105,6 +105,17 @@ function createOverlayWindow(task) {
     else if (category?.slug === "tea-break") video = "/clips/nobita/tea.mp4";
     else if (category?.slug === "rest-time") video = "/clips/nobita/rest.mp4";
     else video = "/clips/nobita/water.mp4";
+  } else if (character?.slug === "shinchan") {
+    if (category?.slug === "lunch-break") video = "/clips/shinchan/lunch.mp4";
+    else if (category?.slug === "tea-break") video = "/clips/shinchan/tea.mp4";
+    else video = "/clips/shinchan/water.mp4";
+  } else if (character?.slug === "tom") {
+    if (category?.slug === "lunch-break") video = "/clips/tom/lunch.mp4";
+    else if (category?.slug === "tea-break") video = "/clips/tom/tea.mp4";
+    else video = "/clips/tom/water.mp4";
+  } else if (character?.slug === "jerry") {
+    if (category?.slug === "lunch-break") video = "/clips/jerry/lunch.mp4";
+    else video = "/clips/jerry/water.mp4";
   }
   const doneLabel = category?.doneLabel || "Pee liya";
   const snoozeLabel = category?.snoozeLabel || "Baad me";
@@ -177,6 +188,17 @@ function createTray() {
   });
 }
 
+function isInQuietHours(startStr, endStr) {
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const [sh, sm] = (startStr || "22:00").split(":").map(Number);
+  const [eh, em] = (endStr || "07:00").split(":").map(Number);
+  const start = sh * 60 + sm;
+  const end = eh * 60 + em;
+  if (start <= end) return cur >= start && cur < end;
+  return cur >= start || cur < end; // overnight (e.g. 22:00 to 07:00)
+}
+
 async function checkDueTasks() {
   // Skip if overlay is already open, within 5s of wake, or within 30s of last popup
   if (overlayWindow && !overlayWindow.isDestroyed()) return;
@@ -184,6 +206,15 @@ async function checkDueTasks() {
   if (Date.now() - lastPopupClosedAt < 30000) return;
 
   try {
+    const settingsRes = await fetch(`${DEV_URL}/api/settings`);
+    if (settingsRes.ok) {
+      const sJson = await settingsRes.json();
+      const s = sJson?.data;
+      if (s?.quietHoursEnabled && isInQuietHours(s.quietStart, s.quietEnd)) {
+        return; // Skip reminders during Quiet Hours
+      }
+    }
+
     const res = await fetch(`${DEV_URL}/api/tasks?due=true`);
     if (!res.ok) return;
 
@@ -201,11 +232,24 @@ async function checkDueTasks() {
     const latestTask = dueTasks[dueTasks.length - 1];
     if (latestTask._id === activeTaskId) return;
 
-    // Mark as triggered so it doesn't re-trigger on next poll
+    // For interval tasks, immediately schedule next remindAt & keep pending so it never gets stuck
+    const intervalMs = latestTask.intervalSeconds
+      ? latestTask.intervalSeconds * 1000
+      : latestTask.intervalMinutes
+      ? latestTask.intervalMinutes * 60 * 1000
+      : null;
+
     await fetch(`${DEV_URL}/api/tasks/${latestTask._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "triggered" }),
+      body: JSON.stringify(
+        intervalMs
+          ? {
+              status: "pending",
+              remindAt: new Date(Date.now() + intervalMs).toISOString(),
+            }
+          : { status: "triggered" }
+      ),
     });
 
     createOverlayWindow(latestTask);

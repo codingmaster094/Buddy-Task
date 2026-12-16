@@ -93,11 +93,13 @@ export default function TaskList({
                 {character?.name && (
                   <div className="flex flex-col items-center gap-1">
                     {character.avatar?.startsWith("/") ? (
-                      <img
-                        src={character.avatar}
-                        alt={character.name}
-                        className="h-20 w-20 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700"
-                      />
+                      <div className="h-20 w-20 overflow-hidden rounded-full ring-2 ring-slate-200 dark:ring-slate-700">
+                        <img
+                          src={character.avatar}
+                          alt={character.name}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
                     ) : (
                       <span className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 text-3xl dark:bg-slate-800">
                         {character.avatar}

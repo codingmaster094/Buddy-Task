@@ -64,6 +64,32 @@ function ReminderPopupContent() {
     document.body.style.setProperty("background", "transparent", "important");
   }, []);
 
+  // Gentle notification chime on popup open
+  useEffect(() => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + idx * 0.12;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.46);
+      });
+    } catch {
+      // Ignore audio autoplay blocks
+    }
+  }, []);
+
   // Video autoplay on mount (skip initial white-bg frames on .mp4)
   useEffect(() => {
     const vid = videoRef.current;
@@ -124,11 +150,6 @@ function ReminderPopupContent() {
       respondedRef.current = true;
 
       window.paaniBuddy?.setIgnoreMouse?.(true);
-      const lang = detectLang(title);
-      setStage("closing");
-      setReaction(
-        action === "done" ? REACTIONS[lang].done : REACTIONS[lang].snoozed
-      );
 
       if (taskId && taskId !== "test") {
         try {
@@ -145,9 +166,7 @@ function ReminderPopupContent() {
         }
       }
 
-      setTimeout(() => {
-        window.paaniBuddy?.closePopup?.();
-      }, 5000);
+      window.paaniBuddy?.closePopup?.();
     },
     [taskId]
   );
@@ -175,7 +194,6 @@ function ReminderPopupContent() {
           src={activeVideoSrc}
           preload="auto"
           muted
-          loop
           playsInline
           onError={() => {
             if (activeVideoSrc !== "/clips/doraemon/water.mp4") {

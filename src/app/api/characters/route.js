@@ -6,6 +6,9 @@ const DEFAULT_CHARACTERS = [
   { name: "Doraemon", slug: "doraemon", avatar: "/avatars/doraemon.jpg", videoFile: "/clips/doraemon/water.mp4" },
   { name: "Courage", slug: "courage", avatar: "/avatars/courage.jpg", videoFile: "/clips/courage/water.mp4" },
   { name: "Nobita", slug: "nobita", avatar: "/avatars/nobita.jpg", videoFile: "/clips/nobita/water.mp4" },
+  { name: "Shinchan", slug: "shinchan", avatar: "/avatars/shinchan.webp", videoFile: "/clips/shinchan/water.mp4" },
+  { name: "Tom", slug: "tom", avatar: "/avatars/tom.jpg", videoFile: "/clips/tom/water.mp4" },
+  { name: "Jerry", slug: "jerry", avatar: "/avatars/jerry.jpg", videoFile: "/clips/jerry/water.mp4" },
 ];
 
 export async function GET() {

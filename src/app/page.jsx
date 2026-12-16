@@ -16,6 +16,71 @@ export default function Home() {
   const [busyId, setBusyId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [webPopupTask, setWebPopupTask] = useState(null);
+  const [popupsEnabled, setPopupsEnabled] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("taskbuddy_popups_enabled");
+      if (saved !== null) setPopupsEnabled(saved === "true");
+    } catch {}
+  }, []);
+
+  function togglePopups() {
+    setPopupsEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("taskbuddy_popups_enabled", String(next));
+      } catch {}
+      return next;
+    });
+  }
+  const [quietHours, setQuietHours] = useState({
+    quietHoursEnabled: false,
+    quietStart: "22:00",
+    quietEnd: "07:00",
+  });
+  const [stats, setStats] = useState({
+    todayCount: 0,
+    totalCompleted: 0,
+    streakDays: 0,
+  });
+
+  useEffect(() => {
+    fetch("/api/stats")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && d.data) setStats(d.data);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && d.data) {
+          setQuietHours({
+            quietHoursEnabled: Boolean(d.data.quietHoursEnabled),
+            quietStart: d.data.quietStart || "22:00",
+            quietEnd: d.data.quietEnd || "07:00",
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  async function saveQuietHours(next) {
+    setQuietHours(next);
+    try {
+      await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
+    } catch {
+      // silent
+    }
+  }
 
   useEffect(() => {
     const handler = (e) => {
@@ -28,6 +93,7 @@ export default function Home() {
 
   // Web/Mobile poller (when not running inside Electron)
   useEffect(() => {
+    if (!popupsEnabled) return;
     if (typeof window !== "undefined" && window.paaniBuddy) return;
 
     const interval = setInterval(async () => {
@@ -46,15 +112,30 @@ export default function Home() {
           body: JSON.stringify({ status: "triggered" }),
         });
         setWebPopupTask(latest);
+        if (
+          typeof Notification !== "undefined" &&
+          Notification.permission === "granted"
+        ) {
+          new Notification("Task Buddy", {
+            body: latest.title,
+            icon: latest.characterId?.avatar || "/avatars/doraemon.jpg",
+          });
+        }
       } catch {
         // silent retry
       }
     }, 15000);
 
     return () => clearInterval(interval);
-  }, [webPopupTask]);
+  }, [webPopupTask, popupsEnabled]);
 
   async function handleInstallApp() {
+    if (
+      typeof Notification !== "undefined" &&
+      Notification.permission === "default"
+    ) {
+      await Notification.requestPermission().catch(() => {});
+    }
     if (installPrompt) {
       installPrompt.prompt();
       await installPrompt.userChoice;
@@ -81,6 +162,9 @@ export default function Home() {
         throw new Error(tasksData.error || "Failed to load tasks.");
       }
       setTasks(tasksData.data || []);
+      try {
+        localStorage.setItem("taskbuddy_tasks_cache", JSON.stringify(tasksData.data || []));
+      } catch {}
       if (catsRes.ok && catsData.success) {
         setCategories(catsData.data || []);
       }
@@ -88,6 +172,13 @@ export default function Home() {
         setCharacters(charsData.data || []);
       }
     } catch (err) {
+      try {
+        const cached = localStorage.getItem("taskbuddy_tasks_cache");
+        if (cached) {
+          setTasks(JSON.parse(cached));
+          return;
+        }
+      } catch {}
       setError(err.message || "Could not connect to server.");
     } finally {
       setLoading(false);
@@ -198,6 +289,17 @@ export default function Home() {
             </div>
 
             <button
+              onClick={togglePopups}
+              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                popupsEnabled
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                  : "border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200"
+              }`}
+            >
+              {popupsEnabled ? "🔔 Popups: ON" : "🔕 Popups: OFF"}
+            </button>
+
+            <button
               onClick={handleInstallApp}
               className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-100"
             >
@@ -215,6 +317,57 @@ export default function Home() {
             </button>
           </div>
         </header>
+
+        {/* Quiet Hours (DND) & Daily Streak Bar */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <label className="flex cursor-pointer items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
+              <input
+                type="checkbox"
+                checked={quietHours.quietHoursEnabled}
+                onChange={(e) =>
+                  saveQuietHours({
+                    ...quietHours,
+                    quietHoursEnabled: e.target.checked,
+                  })
+                }
+                className="h-4 w-4 rounded accent-sky-600"
+              />
+              <span>🌙 Quiet Hours</span>
+            </label>
+            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <input
+                type="time"
+                value={quietHours.quietStart}
+                onChange={(e) =>
+                  saveQuietHours({ ...quietHours, quietStart: e.target.value })
+                }
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+              />
+              <span>to</span>
+              <input
+                type="time"
+                value={quietHours.quietEnd}
+                onChange={(e) =>
+                  saveQuietHours({ ...quietHours, quietEnd: e.target.value })
+                }
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-around rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs font-semibold shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <span className="text-orange-600 dark:text-orange-400">
+              🔥 Streak: {stats.streakDays}d
+            </span>
+            <span className="text-emerald-600 dark:text-emerald-400">
+              ✅ Today: {stats.todayCount}
+            </span>
+            <span className="text-sky-600 dark:text-sky-400">
+              🏆 Total: {stats.totalCompleted}
+            </span>
+          </div>
+        </div>
 
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center gap-2">
