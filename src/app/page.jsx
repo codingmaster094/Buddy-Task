@@ -16,7 +16,7 @@ export default function Home() {
   const [busyId, setBusyId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [webPopupTask, setWebPopupTask] = useState(null);
-  const [popupsEnabled, setPopupsEnabled] = useState(true);
+  const [popupsEnabled, setPopupsEnabled] = useState(false);
 
   useEffect(() => {
     try {
