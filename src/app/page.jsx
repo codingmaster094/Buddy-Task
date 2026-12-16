@@ -361,15 +361,12 @@ export default function LandingPage() {
                     Download the native Android .apk or install as a mobile app.
                   </p>
                 </div>
-                <div className="mt-6 space-y-2">
-                  <a
-                    href={APP_CONFIG.androidDownloadUrl}
-                    className="block w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
-                  >
-                    Download Android .apk
-                  </a>
-                  <MobileInstallButton />
-                </div>
+                <a
+                  href={APP_CONFIG.androidDownloadUrl}
+                  className="mt-6 block w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
+                >
+                  Download Android .apk
+                </a>
               </div>
             </div>
           </MotionSection>
