@@ -37,7 +37,8 @@ function createMainWindow() {
     },
   });
 
-  mainWindow.loadURL(DEV_URL);
+  const dashboardUrl = `${DEV_URL.replace(/\/$/, "")}/dashboard`;
+  mainWindow.loadURL(dashboardUrl);
 
   mainWindow.on("close", (event) => {
     if (!isQuitting) {
