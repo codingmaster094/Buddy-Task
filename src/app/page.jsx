@@ -334,21 +334,22 @@ export default function LandingPage() {
               </div>
 
               {/* macOS */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 opacity-80 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-col justify-between rounded-2xl border border-teal-200 bg-white p-6 shadow-sm dark:border-teal-900/50 dark:bg-slate-900">
                 <div>
-                  <Laptop className="h-7 w-7 text-slate-500" />
+                  <Laptop className="h-7 w-7 text-teal-600 dark:text-teal-400" />
                   <h3 className="mt-3 text-lg font-bold">macOS</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                     Universal Apple Silicon &amp; Intel .dmg installer.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled
-                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                <a
+                  href={APP_CONFIG.macDownloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 block rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
                 >
-                  Coming soon
-                </button>
+                  Download .dmg (v{APP_CONFIG.version})
+                </a>
               </div>
 
               {/* Android / Mobile */}
@@ -357,11 +358,18 @@ export default function LandingPage() {
                   <Smartphone className="h-7 w-7 text-teal-600 dark:text-teal-400" />
                   <h3 className="mt-3 text-lg font-bold">Android &amp; Mobile</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    Install as a mobile app with push notifications &amp; offline
-                    support.
+                    Download the native Android .apk or install as a mobile app.
                   </p>
                 </div>
-                <MobileInstallButton />
+                <div className="mt-6 space-y-2">
+                  <a
+                    href={APP_CONFIG.androidDownloadUrl}
+                    className="block w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
+                  >
+                    Download Android .apk
+                  </a>
+                  <MobileInstallButton />
+                </div>
               </div>
             </div>
           </MotionSection>
