@@ -31,12 +31,18 @@ const FAQS = [
 ];
 
 export default function FaqAccordion() {
-  const [openIdx, setOpenIdx] = useState(0);
+  const [openIndexes, setOpenIndexes] = useState(() => FAQS.map((_, i) => i));
+
+  function toggle(idx) {
+    setOpenIndexes((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">
       {FAQS.map((item, idx) => {
-        const isOpen = openIdx === idx;
+        const isOpen = openIndexes.includes(idx);
         return (
           <div
             key={item.q}
@@ -44,7 +50,7 @@ export default function FaqAccordion() {
           >
             <button
               type="button"
-              onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+              onClick={() => toggle(idx)}
               aria-expanded={isOpen}
               className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-slate-900 dark:text-white"
             >
