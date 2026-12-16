@@ -23,7 +23,16 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("taskbuddy_popups_enabled");
-      if (saved !== null) queueMicrotask(() => setPopupsEnabled(saved === "true"));
+      if (saved !== null) {
+        queueMicrotask(() => setPopupsEnabled(saved === "true"));
+      } else {
+        const isMobileOrPWA =
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          window.matchMedia("(display-mode: standalone)").matches;
+        if (isMobileOrPWA) {
+          queueMicrotask(() => setPopupsEnabled(true));
+        }
+      }
     } catch {}
   }, []);
 
