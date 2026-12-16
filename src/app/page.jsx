@@ -25,6 +25,7 @@ import HeroDemo from "@/components/landing/HeroDemo";
 import BuddyGallery from "@/components/landing/BuddyGallery";
 import FaqAccordion from "@/components/landing/FaqAccordion";
 import MotionSection from "@/components/landing/MotionSection";
+import MobileInstallButton from "@/components/landing/MobileInstallButton";
 
 const REMINDER_TYPES = [
   { name: "Water", interval: "Every 30 min", icon: Droplets, color: "text-teal-600 bg-teal-50 dark:bg-teal-950/60 dark:text-teal-300" },
@@ -351,21 +352,16 @@ export default function LandingPage() {
               </div>
 
               {/* Android / Mobile */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 opacity-80 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-col justify-between rounded-2xl border border-teal-200 bg-white p-6 shadow-sm dark:border-teal-900/50 dark:bg-slate-900">
                 <div>
-                  <Smartphone className="h-7 w-7 text-slate-500" />
-                  <h3 className="mt-3 text-lg font-bold">Android / Mobile</h3>
+                  <Smartphone className="h-7 w-7 text-teal-600 dark:text-teal-400" />
+                  <h3 className="mt-3 text-lg font-bold">Android &amp; Mobile</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    Native mobile app build. Use the Web App in the meantime.
+                    Install as a mobile app with push notifications &amp; offline
+                    support.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled
-                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
-                >
-                  Coming soon
-                </button>
+                <MobileInstallButton />
               </div>
             </div>
           </MotionSection>
