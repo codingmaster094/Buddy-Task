@@ -23,7 +23,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("taskbuddy_popups_enabled");
-      if (saved !== null) setPopupsEnabled(saved === "true");
+      if (saved !== null) queueMicrotask(() => setPopupsEnabled(saved === "true"));
     } catch {}
   }, []);
 
@@ -131,18 +131,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [webPopupTask, popupsEnabled]);
 
-  // Listen for close message from /reminder iframe (Vercel / Web / Mobile)
-  useEffect(() => {
-    const onMessage = (event) => {
-      if (event.data?.type === "TASK_BUDDY_CLOSE") {
-        setWebPopupTask(null);
-        fetchAll();
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-
   async function handleInstallApp() {
     if (
       typeof Notification !== "undefined" &&
@@ -198,6 +186,18 @@ export default function Home() {
       setLoading(false);
     }
   }, []);
+
+  // Listen for close message from /reminder iframe (Vercel / Web / Mobile)
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.data?.type === "TASK_BUDDY_CLOSE") {
+        setWebPopupTask(null);
+        fetchAll();
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [fetchAll]);
 
   useEffect(() => {
     let active = true;
@@ -276,7 +276,7 @@ export default function Home() {
   const pausedCount = tasks.filter((t) => t.status === "paused").length;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-6 py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-3 py-5 sm:px-6 sm:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Top App Bar */}
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sky-100/80 bg-white/90 px-6 py-4 shadow-md backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
