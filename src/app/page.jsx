@@ -1,267 +1,446 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { signIn, signOut, useSession } from "next-auth/react";
+import {
+  BellRing,
+  CalendarClock,
+  Coffee,
+  Download,
+  Droplets,
+  Eye,
+  Flame,
+  Laptop,
+  Mail,
+  Monitor,
+  Moon,
+  PlusCircle,
+  Power,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Utensils,
+  WifiOff,
+} from "lucide-react";
+import { APP_CONFIG } from "@/config/app";
+import Navbar from "@/components/landing/Navbar";
+import HeroDemo from "@/components/landing/HeroDemo";
+import BuddyGallery from "@/components/landing/BuddyGallery";
+import FaqAccordion from "@/components/landing/FaqAccordion";
+import MotionSection from "@/components/landing/MotionSection";
 
-const CHARACTERS = [
-  { name: "Doraemon", img: "/avatars/doraemon.jpg" },
-  { name: "Courage", img: "/avatars/courage.jpg" },
-  { name: "Nobita", img: "/avatars/nobita.jpg" },
-  { name: "Shinchan", img: "/avatars/shinchan.webp" },
-  { name: "Tom", img: "/avatars/tom.jpg" },
-  { name: "Jerry", img: "/avatars/jerry.jpg" },
+const REMINDER_TYPES = [
+  { name: "Water", interval: "Every 30 min", icon: Droplets, color: "text-teal-600 bg-teal-50 dark:bg-teal-950/60 dark:text-teal-300" },
+  { name: "Lunch", interval: "Daily 1:00 PM", icon: Utensils, color: "text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300" },
+  { name: "Tea", interval: "Every 3 hours", icon: Coffee, color: "text-orange-600 bg-orange-50 dark:bg-orange-950/60 dark:text-orange-300" },
+  { name: "Rest", interval: "Every 45 min", icon: Eye, color: "text-sky-600 bg-sky-50 dark:bg-sky-950/60 dark:text-sky-300" },
+  { name: "Email Check", interval: "Every 2 hours", icon: Mail, color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 dark:text-indigo-300" },
+  { name: "Custom", interval: "HH:MM:SS", icon: PlusCircle, color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
 ];
 
-const FEATURES = [
+const BENTO_FEATURES = [
   {
-    icon: "🎬",
-    title: "Animated Character Popups",
-    desc: "Your favorite characters pop up right on your desktop or mobile screen to remind you.",
+    icon: Sparkles,
+    title: "Animated Popups",
+    desc: "Transparent character overlays appear gently on your screen without stealing focus.",
+    span: "sm:col-span-2",
   },
   {
-    icon: "⏱️",
-    title: "Custom HH:MM:SS & Weekdays",
-    desc: "Set intervals down to the second and pick exact Monday–Sunday repeat days.",
+    icon: CalendarClock,
+    title: "Flexible Schedules",
+    desc: "Set custom HH:MM:SS intervals and pick Monday–Sunday repeat days.",
+    span: "",
   },
   {
-    icon: "🌙",
+    icon: Moon,
     title: "Quiet Hours (DND)",
-    desc: "Automatically pause reminders during sleep or focus hours.",
+    desc: "Pause all reminders automatically during sleep or deep-work hours.",
+    span: "",
   },
   {
-    icon: "🔥",
-    title: "Daily Streak & Offline Cache",
-    desc: "Track your daily health streak and keep viewing tasks even when offline.",
+    icon: Flame,
+    title: "Daily Streaks",
+    desc: "Track completed breaks today and build a consistent daily health streak.",
+    span: "",
+  },
+  {
+    icon: WifiOff,
+    title: "Offline-First Cache",
+    desc: "Your schedule stays accessible locally even when your connection drops.",
+    span: "",
+  },
+  {
+    icon: Power,
+    title: "Auto-Start on Boot",
+    desc: "Launches quietly in your Windows system tray when you turn on your PC.",
+    span: "sm:col-span-2",
   },
 ];
 
 export default function LandingPage() {
-  const { data: session } = useSession();
-  const [installPrompt, setInstallPrompt] = useState(null);
-
-  useEffect(() => {
-    const handler = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
-
-  async function handleMobileInstall() {
-    if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      setInstallPrompt(null);
-    } else {
-      alert(
-        "To install on Android/iOS: tap your browser menu (⋮ or Share) and select 'Add to Home screen'."
-      );
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
-      {/* Navbar */}
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2.5">
-          <img
-            src="/avatars/doraemon.jpg"
-            alt="Task Buddy"
-            className="h-9 w-9 rounded-full object-cover ring-2 ring-sky-400"
-          />
-          <span className="text-lg font-bold tracking-tight">Task Buddy</span>
-        </div>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <Navbar />
 
-        <div className="flex items-center gap-6 text-sm font-medium text-slate-300">
-          <a href="#features" className="hidden hover:text-white sm:inline">
-            Features
-          </a>
-          <a href="#download" className="hidden hover:text-white sm:inline">
-            Download
-          </a>
-          <Link
-            href="/dashboard"
-            className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-sky-500/25 transition hover:bg-sky-400"
-          >
-            Open Dashboard →
-          </Link>
-          {session?.user ? (
-            <button
-              onClick={() => signOut()}
-              className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
-            >
-              {session.user.image && (
-                <img
-                  src={session.user.image}
-                  alt={session.user.name || "User"}
-                  className="h-5 w-5 rounded-full"
-                />
-              )}
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
-            >
-              Sign in with Google
-            </button>
-          )}
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="mx-auto max-w-5xl px-6 pb-16 pt-14 text-center">
-        <span className="inline-block rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-semibold text-sky-300">
-          Personal Health &amp; Break Reminder Assistant
-        </span>
-
-        <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
-          Never Forget to{" "}
-          <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
-            Hydrate &amp; Rest
-          </span>
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          Task Buddy brings your favorite animated characters right to your
-          desktop and mobile screen to gently remind you to drink water, take
-          lunch, sip tea, and rest your eyes.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
-            className="rounded-2xl bg-sky-500 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-sky-500/25 transition hover:bg-sky-400"
-          >
-            💻 Download for Windows
-          </a>
-          <Link
-            href="/dashboard"
-            className="rounded-2xl border border-slate-700 bg-slate-800/80 px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
-          >
-            🚀 Open Web Dashboard
-          </Link>
-        </div>
-
-        {/* Character Showcase */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          {CHARACTERS.map((ch) => (
-            <div
-              key={ch.name}
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3"
-            >
-              <img
-                src={ch.img}
-                alt={ch.name}
-                className="h-14 w-14 rounded-full object-cover object-top ring-2 ring-sky-500/40"
-              />
-              <span className="text-xs font-semibold text-slate-300">
-                {ch.name}
+      <main id="main-content">
+        {/* 2. Hero Section */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-teal-50/80 via-white to-transparent dark:from-teal-950/30 dark:via-slate-950 dark:to-transparent">
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-2 lg:pt-20">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white/80 px-3.5 py-1 text-xs font-semibold text-teal-700 shadow-sm backdrop-blur dark:border-teal-900/60 dark:bg-slate-900/80 dark:text-teal-300">
+                ✨ Desktop &amp; Web Reminder Buddy • v{APP_CONFIG.version}
               </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Download Section: Windows, Mac, Android */}
-      <section id="download" className="mx-auto max-w-5xl px-6 py-14">
-        <h2 className="text-center text-2xl font-bold sm:text-3xl">
-          Download Task Buddy
-        </h2>
-        <p className="mt-2 text-center text-sm text-slate-400">
-          Available for Desktop and Mobile devices
-        </p>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
-          {/* Windows */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
-            <div>
-              <span className="text-2xl">🪟</span>
-              <h3 className="mt-3 text-lg font-bold">Windows</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                Global desktop character popups on any window + auto-start on
-                boot.
+              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+                Small breaks.{" "}
+                <span className="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent dark:from-teal-400 dark:to-emerald-400">
+                  Big difference.
+                </span>
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+                A calm animated buddy that pops up on your screen to remind you
+                to drink water, eat lunch, take tea breaks, and rest your eyes.
               </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href={APP_CONFIG.windowsDownloadUrl}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700"
+                >
+                  <Download className="h-4 w-4" />
+                  Download for Windows
+                </a>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                >
+                  Open Web App
+                </Link>
+              </div>
             </div>
-            <a
-              href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
-              className="mt-6 block rounded-xl bg-sky-500 py-2.5 text-center text-xs font-bold text-white transition hover:bg-sky-400"
-            >
-              Download .exe (v1.0.0)
-            </a>
+
+            <div className="relative">
+              <div className="absolute -left-4 top-6 z-10 hidden rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur sm:block dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200">
+                💧 Every 30 min
+              </div>
+              <div className="absolute -right-4 bottom-10 z-10 hidden rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-amber-600 shadow-lg backdrop-blur sm:block dark:border-slate-800 dark:bg-slate-900/90 dark:text-amber-400">
+                🔥 Daily Streak
+              </div>
+              <HeroDemo />
+            </div>
           </div>
+        </section>
 
-          {/* Mac */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/50 p-6 opacity-80">
-            <div>
-              <span className="text-2xl">🍎</span>
-              <h3 className="mt-3 text-lg font-bold">macOS</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                Universal Apple Silicon &amp; Intel .dmg installer.
-              </p>
-            </div>
-            <span className="mt-6 block rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-center text-xs font-semibold text-slate-400">
-              Coming Soon (.dmg)
-            </span>
+        {/* 3. Trust Strip */}
+        <section className="border-y border-slate-200/80 bg-white/70 py-6 dark:border-slate-800/80 dark:bg-slate-900/40">
+          <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-4 text-center sm:grid-cols-4 sm:px-6">
+            {[
+              { icon: Sparkles, label: "100% Free" },
+              { icon: WifiOff, label: "Works Offline" },
+              { icon: Power, label: "Auto-start on Boot" },
+              { icon: ShieldCheck, label: "Privacy-first" },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 sm:text-sm dark:text-slate-300"
+                >
+                  <Icon className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                  <span>{item.label}</span>
+                </div>
+              );
+            })}
           </div>
+        </section>
 
-          {/* Android / Mobile */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
-            <div>
-              <span className="text-2xl">📱</span>
-              <h3 className="mt-3 text-lg font-bold">Android &amp; Mobile</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                Install as a mobile app with push notifications &amp; offline
-                support.
+        {/* 4. How It Works */}
+        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <MotionSection>
+            <div className="text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                How it works
+              </h2>
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
+                Three simple steps to build healthier daily habits.
               </p>
             </div>
-            <button
-              onClick={handleMobileInstall}
-              className="mt-6 w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-400"
-            >
-              📲 Install Mobile App
-            </button>
+
+            <div className="mt-10 grid gap-6 sm:grid-cols-3">
+              {[
+                {
+                  step: "01",
+                  icon: CalendarClock,
+                  title: "Add a task and time",
+                  desc: "Pick a category, set an HH:MM:SS interval or fixed time, and choose your repeat days.",
+                },
+                {
+                  step: "02",
+                  icon: BellRing,
+                  title: "Your buddy pops up",
+                  desc: "When it is time, your animated buddy appears gently in the corner of your screen.",
+                },
+                {
+                  step: "03",
+                  icon: Sparkles,
+                  title: "Tap Done or Later",
+                  desc: "Log your break to grow your daily streak, or snooze for 5 minutes if you are busy.",
+                },
+              ].map((s) => {
+                const Icon = s.icon;
+                return (
+                  <div
+                    key={s.step}
+                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-bold text-slate-400">
+                        {s.step}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
+                      {s.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {s.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </MotionSection>
+        </section>
+
+        {/* 5. Reminder Types */}
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <MotionSection>
+            <div className="text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Reminders for every part of your day
+              </h2>
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
+                Start with built-in templates or create your own.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {REMINDER_TYPES.map((r) => {
+                const Icon = r.icon;
+                return (
+                  <div
+                    key={r.name}
+                    className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <span
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${r.color}`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        {r.name}
+                      </h3>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Default: {r.interval}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </MotionSection>
+        </section>
+
+        {/* 6. Meet Your Buddies (Original Characters Only) */}
+        <section id="characters" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <MotionSection>
+            <div className="mb-10 text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Meet your buddies
+              </h2>
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
+                Choose an original companion that fits your vibe.
+              </p>
+            </div>
+            <BuddyGallery />
+          </MotionSection>
+        </section>
+
+        {/* 7. Features Bento Grid */}
+        <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <MotionSection>
+            <div className="text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Thoughtful features, zero clutter
+              </h2>
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
+                Designed to stay out of your way until you need a break.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+              {BENTO_FEATURES.map((f) => {
+                const Icon = f.icon;
+                return (
+                  <div
+                    key={f.title}
+                    className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${f.span}`}
+                  >
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
+                      {f.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {f.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </MotionSection>
+        </section>
+
+        {/* 8. Download Section */}
+        <section id="download" className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+          <MotionSection>
+            <div className="text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Download Task Buddy
+              </h2>
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
+                Version {APP_CONFIG.version} • Free for personal use
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-3">
+              {/* Windows */}
+              <div className="flex flex-col justify-between rounded-2xl border border-teal-200 bg-white p-6 shadow-sm dark:border-teal-900/50 dark:bg-slate-900">
+                <div>
+                  <Monitor className="h-7 w-7 text-teal-600 dark:text-teal-400" />
+                  <h3 className="mt-3 text-lg font-bold">Windows</h3>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    Global desktop popups on any window + system tray.
+                  </p>
+                </div>
+                <a
+                  href={APP_CONFIG.windowsDownloadUrl}
+                  className="mt-6 block rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700"
+                >
+                  Download .exe (v{APP_CONFIG.version})
+                </a>
+              </div>
+
+              {/* macOS */}
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 opacity-80 dark:border-slate-800 dark:bg-slate-900">
+                <div>
+                  <Laptop className="h-7 w-7 text-slate-500" />
+                  <h3 className="mt-3 text-lg font-bold">macOS</h3>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    Universal Apple Silicon &amp; Intel .dmg installer.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                >
+                  Coming soon
+                </button>
+              </div>
+
+              {/* Android / Mobile */}
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 opacity-80 dark:border-slate-800 dark:bg-slate-900">
+                <div>
+                  <Smartphone className="h-7 w-7 text-slate-500" />
+                  <h3 className="mt-3 text-lg font-bold">Android / Mobile</h3>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    Native mobile app build. Use the Web App in the meantime.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                >
+                  Coming soon
+                </button>
+              </div>
+            </div>
+          </MotionSection>
+        </section>
+
+        {/* 9. FAQ Accordion */}
+        <section id="faq" className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+          <MotionSection>
+            <div className="mb-10 text-center">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Frequently asked questions
+              </h2>
+            </div>
+            <FaqAccordion />
+          </MotionSection>
+        </section>
+
+        {/* 10. Final CTA Band */}
+        <section className="mx-auto max-w-5xl px-4 pb-20 pt-8 sm:px-6">
+          <div className="rounded-3xl bg-gradient-to-r from-teal-600 to-teal-700 px-6 py-12 text-center text-white shadow-lg">
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              Ready for calmer, healthier workdays?
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm text-teal-100">
+              Download Task Buddy for Windows or open the web dashboard in
+              seconds.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <a
+                href={APP_CONFIG.windowsDownloadUrl}
+                className="rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-50"
+              >
+                Download for Windows
+              </a>
+              <Link
+                href="/dashboard"
+                className="rounded-xl border border-white/30 bg-teal-800/40 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-teal-800/60"
+              >
+                Open Dashboard
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section id="features" className="mx-auto max-w-5xl px-6 py-14">
-        <h2 className="text-center text-2xl font-bold sm:text-3xl">
-          Built for Your Daily Wellness
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {FEATURES.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6"
-            >
-              <span className="text-2xl">{f.icon}</span>
-              <h3 className="mt-3 text-base font-bold">{f.title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                {f.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        <p>
-          Task Buddy •{" "}
-          <a
-            href="https://github.com/codingmaster094/Buddy-Task"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sky-400 hover:underline"
-          >
-            GitHub
-          </a>
-        </p>
+      <footer className="border-t border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
+          <p>© 2026 Task Buddy. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <a href="#features" className="hover:text-teal-600">
+              Features
+            </a>
+            <a href="#download" className="hover:text-teal-600">
+              Download
+            </a>
+            <a href="#faq" className="hover:text-teal-600">
+              FAQ
+            </a>
+            <a
+              href={APP_CONFIG.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-teal-600"
+            >
+              GitHub
+            </a>
+            <Link href="/dashboard" className="hover:text-teal-600">
+              Privacy
+            </Link>
+            <Link href="/dashboard" className="hover:text-teal-600">
+              Terms
+            </Link>
+          </div>
+        </div>
       </footer>
     </div>
   );
