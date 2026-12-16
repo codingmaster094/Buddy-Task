@@ -1,0 +1,9 @@
+{
+  "appId": "com.taskbuddy.app",
+  "appName": "Task Buddy",
+  "webDir": "public",
+  "server": {
+    "url": "https://buddy-task.vercel.app/dashboard",
+    "cleartext": false
+  }
+}
