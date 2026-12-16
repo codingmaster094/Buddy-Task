@@ -94,7 +94,7 @@ function ReminderPopupContent() {
   useEffect(() => {
     const vid = videoRef.current;
     if (vid) {
-      vid.currentTime = isMp4 ? 0.6 : 0;
+      vid.currentTime = isMp4 ? 1.2 : 0;
       vid.play().catch((err) => console.error("Video play error:", err));
     }
   }, [activeVideoSrc, isMp4]);
@@ -111,8 +111,8 @@ function ReminderPopupContent() {
 
     function renderFrame() {
       if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        if (vid.currentTime < 0.6) {
-          vid.currentTime = 0.6;
+        if (vid.currentTime < 1.2) {
+          vid.currentTime = 1.2;
         } else {
           if (canvas.width !== vid.videoWidth || canvas.height !== vid.videoHeight) {
             canvas.width = vid.videoWidth;
@@ -209,6 +209,7 @@ function ReminderPopupContent() {
         />
         {isMp4 && (
           <canvas
+            key={activeVideoSrc}
             ref={canvasRef}
             className={`pointer-events-none h-full w-full object-contain drop-shadow-2xl transition-opacity duration-150 ${
               canvasReady ? "opacity-100" : "opacity-0"
