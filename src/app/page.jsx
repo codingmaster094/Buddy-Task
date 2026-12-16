@@ -139,7 +139,7 @@ export default function Home() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [fetchAll]);
+  }, []);
 
   async function handleInstallApp() {
     if (
