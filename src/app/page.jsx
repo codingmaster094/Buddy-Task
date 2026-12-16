@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { signIn, signOut, useSession } from "next-auth/react";
 
 const CHARACTERS = [
   { name: "Doraemon", img: "/avatars/doraemon.jpg" },
@@ -36,6 +37,7 @@ const FEATURES = [
 ];
 
 export default function LandingPage() {
+  const { data: session } = useSession();
   const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => {
@@ -85,6 +87,28 @@ export default function LandingPage() {
           >
             Open Dashboard →
           </Link>
+          {session?.user ? (
+            <button
+              onClick={() => signOut()}
+              className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+            >
+              {session.user.image && (
+                <img
+                  src={session.user.image}
+                  alt={session.user.name || "User"}
+                  className="h-5 w-5 rounded-full"
+                />
+              )}
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+              className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+            >
+              Sign in with Google
+            </button>
+          )}
         </div>
       </nav>
 
