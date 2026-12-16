@@ -312,7 +312,7 @@ export default function Home() {
             </button>
 
             <a
-              href="https://github.com/codingmaster094/Buddy-Task/releases/latest"
+              href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
