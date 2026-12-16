@@ -2,7 +2,7 @@
   "name": "Task Buddy",
   "short_name": "Task Buddy",
   "description": "Personal health care & break reminder assistant",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#0284c7",
