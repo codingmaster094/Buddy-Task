@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Droplets, Menu, Moon, Sun, X } from "lucide-react";
+import { signIn, signOut, useSession } from "next-auth/react";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
+  const { data: session } = useSession();
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -75,12 +77,30 @@ export default function Navbar() {
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          <Link
-            href="/dashboard"
-            className="hidden rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-700 sm:inline-flex"
-          >
-            Open Dashboard
-          </Link>
+          {session?.user ? (
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              {session.user.image && (
+                <img
+                  src={session.user.image}
+                  alt={session.user.name || "User"}
+                  className="h-5 w-5 rounded-full"
+                />
+              )}
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => signIn("google")}
+              className="hidden rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-700 hover:text-white sm:inline-flex"
+            >
+              Sign Up
+            </button>
+          )}
 
           <button
             type="button"
@@ -107,13 +127,29 @@ export default function Navbar() {
                 {item.label}
               </a>
             ))}
-            <Link
-              href="/dashboard"
-              onClick={() => setMenuOpen(false)}
-              className="mt-1 rounded-xl bg-teal-600 px-4 py-2.5 text-center text-xs font-semibold text-white"
-            >
-              Open Dashboard
-            </Link>
+            {session?.user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  signOut();
+                }}
+                className="mt-1 rounded-xl border border-slate-200 px-4 py-2.5 text-center text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              >
+                Sign Out
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  signIn("google");
+                }}
+                className="mt-1 rounded-xl bg-teal-600 px-4 py-2.5 text-center text-xs font-semibold text-white"
+              >
+                Sign Up
+              </button>
+            )}
           </div>
         </div>
       )}

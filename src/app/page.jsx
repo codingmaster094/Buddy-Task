@@ -107,12 +107,12 @@ export default function LandingPage() {
                   <Download className="h-4 w-4" />
                   Download for Windows
                 </a>
-                <Link
-                  href="/dashboard"
+                <a
+                  href="#download"
                   className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-teal-800 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
                 >
-                  Open Web App
-                </Link>
+                  Explore Platforms
+                </a>
               </div>
             </div>
 
@@ -400,12 +400,12 @@ export default function LandingPage() {
               >
                 Download for Windows
               </a>
-              <Link
-                href="/dashboard"
+              <a
+                href="#features"
                 className="rounded-xl border border-white/30 bg-teal-800/40 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-teal-800/70 hover:text-white"
               >
-                Open Dashboard
-              </Link>
+                Explore Features
+              </a>
             </div>
           </div>
         </section>
