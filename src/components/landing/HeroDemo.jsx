@@ -47,7 +47,7 @@ export default function HeroDemo() {
     setReaction("");
     const vid = videoRef.current;
     if (vid) {
-      vid.currentTime = 0.6;
+      vid.currentTime = 0.8;
       vid.play().catch(() => {});
     }
   }, [activeTask]);
@@ -63,8 +63,8 @@ export default function HeroDemo() {
 
     function renderFrame() {
       if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        if (vid.currentTime < 0.6) {
-          vid.currentTime = 0.6;
+        if (vid.currentTime < 0.8) {
+          vid.currentTime = 0.8;
         } else {
           if (
             canvas.width !== vid.videoWidth ||
