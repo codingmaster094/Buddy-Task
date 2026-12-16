@@ -167,6 +167,9 @@ function ReminderPopupContent() {
       }
 
       window.paaniBuddy?.closePopup?.();
+      if (typeof window !== "undefined" && window.parent !== window) {
+        window.parent.postMessage({ type: "TASK_BUDDY_CLOSE" }, "*");
+      }
     },
     [taskId]
   );

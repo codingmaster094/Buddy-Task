@@ -129,6 +129,18 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [webPopupTask, popupsEnabled]);
 
+  // Listen for close message from /reminder iframe (Vercel / Web / Mobile)
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.data?.type === "TASK_BUDDY_CLOSE") {
+        setWebPopupTask(null);
+        fetchAll();
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [fetchAll]);
+
   async function handleInstallApp() {
     if (
       typeof Notification !== "undefined" &&
@@ -431,8 +443,8 @@ export default function Home() {
         )}
         {/* Web/Mobile Character Popup (for Vercel / Browser) */}
         {webPopupTask && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-            <div className="relative h-[520px] w-full max-w-sm overflow-hidden rounded-3xl">
+          <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center p-3 sm:justify-end sm:p-5">
+            <div className="pointer-events-auto relative h-[420px] w-full max-w-[300px] overflow-hidden rounded-3xl">
               <button
                 onClick={() => {
                   setWebPopupTask(null);
