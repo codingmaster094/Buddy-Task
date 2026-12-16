@@ -40,7 +40,12 @@ export default function Home() {
     quietHoursEnabled: false,
     quietStart: "22:00",
     quietEnd: "07:00",
+    popupSize: "medium",
+    popupPosition: "bottom-right",
+    popupFontColor: "#1e293b",
+    popupFontFamily: "sans",
   });
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [stats, setStats] = useState({
     todayCount: 0,
     totalCompleted: 0,
@@ -65,6 +70,10 @@ export default function Home() {
             quietHoursEnabled: Boolean(d.data.quietHoursEnabled),
             quietStart: d.data.quietStart || "22:00",
             quietEnd: d.data.quietEnd || "07:00",
+            popupSize: d.data.popupSize || "medium",
+            popupPosition: d.data.popupPosition || "bottom-right",
+            popupFontColor: d.data.popupFontColor || "#1e293b",
+            popupFontFamily: d.data.popupFontFamily || "sans",
           });
         }
       })
@@ -330,6 +339,13 @@ export default function Home() {
             </button>
 
             <button
+              onClick={() => setSettingsOpen(true)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              ⚙️ Settings
+            </button>
+
+            <button
               onClick={() => {
                 setEditingTask(null);
                 setModalOpen(true);
@@ -478,8 +494,26 @@ export default function Home() {
         )}
         {/* Web/Mobile Character Popup (for Vercel / Browser) */}
         {webPopupTask && (
-          <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center p-3 sm:justify-end sm:p-5">
-            <div className="pointer-events-auto relative h-[420px] w-full max-w-[300px] overflow-hidden rounded-3xl">
+          <div
+            className={`pointer-events-none fixed inset-0 z-50 flex p-3 sm:p-5 ${
+              quietHours.popupPosition === "bottom-left"
+                ? "items-end justify-start"
+                : quietHours.popupPosition === "top-right"
+                ? "items-start justify-end"
+                : quietHours.popupPosition === "center"
+                ? "items-center justify-center"
+                : "items-end justify-center sm:justify-end"
+            }`}
+          >
+            <div
+              className={`pointer-events-auto relative overflow-hidden rounded-3xl ${
+                quietHours.popupSize === "small"
+                  ? "h-[360px] w-[250px]"
+                  : quietHours.popupSize === "large"
+                  ? "h-[500px] w-[360px]"
+                  : "h-[420px] w-full max-w-[300px]"
+              }`}
+            >
               <button
                 onClick={() => {
                   setWebPopupTask(null);
@@ -501,6 +535,105 @@ export default function Home() {
                 )}`}
                 className="h-full w-full border-0 bg-transparent"
               />
+            </div>
+          </div>
+        )}
+        {/* Popup Settings Modal */}
+        {settingsOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Popup Settings
+                </h2>
+                <button
+                  onClick={() => setSettingsOpen(false)}
+                  className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200 dark:bg-slate-800"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="space-y-4 text-xs">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-500">
+                    Popup Size
+                  </label>
+                  <select
+                    value={quietHours.popupSize}
+                    onChange={(e) =>
+                      saveQuietHours({ ...quietHours, popupSize: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="small">Small</option>
+                    <option value="medium">Medium</option>
+                    <option value="large">Large</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-500">
+                    Popup Position
+                  </label>
+                  <select
+                    value={quietHours.popupPosition}
+                    onChange={(e) =>
+                      saveQuietHours({ ...quietHours, popupPosition: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="bottom-left">Bottom Left</option>
+                    <option value="top-right">Top Right</option>
+                    <option value="center">Center</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-500">
+                    Font Family
+                  </label>
+                  <select
+                    value={quietHours.popupFontFamily}
+                    onChange={(e) =>
+                      saveQuietHours({
+                        ...quietHours,
+                        popupFontFamily: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="sans">Sans-serif (Modern)</option>
+                    <option value="serif">Serif (Classic)</option>
+                    <option value="mono">Monospace</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-500">
+                    Font Color
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={quietHours.popupFontColor}
+                      onChange={(e) =>
+                        saveQuietHours({
+                          ...quietHours,
+                          popupFontColor: e.target.value,
+                        })
+                      }
+                      className="h-9 w-12 cursor-pointer rounded-lg border border-slate-200"
+                    />
+                    <span className="font-mono text-slate-600 dark:text-slate-300">
+                      {quietHours.popupFontColor}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSettingsOpen(false)}
+                  className="mt-2 w-full rounded-xl bg-sky-600 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           </div>
         )}

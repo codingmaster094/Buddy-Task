@@ -36,6 +36,10 @@ export async function PUT(request) {
         quietHoursEnabled: Boolean(body.quietHoursEnabled),
         quietStart: body.quietStart || "22:00",
         quietEnd: body.quietEnd || "07:00",
+        ...(body.popupSize ? { popupSize: body.popupSize } : {}),
+        ...(body.popupPosition ? { popupPosition: body.popupPosition } : {}),
+        ...(body.popupFontColor ? { popupFontColor: body.popupFontColor } : {}),
+        ...(body.popupFontFamily ? { popupFontFamily: body.popupFontFamily } : {}),
       },
       { new: true, upsert: true }
     ).lean();

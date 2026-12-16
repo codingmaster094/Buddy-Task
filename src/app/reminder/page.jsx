@@ -49,6 +49,24 @@ function ReminderPopupContent() {
   // State machine: "asking" (turant message + buttons) -> "closing"
   const [activeVideoSrc, setActiveVideoSrc] = useState(videoSrc);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [popupStyle, setPopupStyle] = useState({
+    fontColor: "#1e293b",
+    fontFamily: "sans",
+  });
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && d.data) {
+          setPopupStyle({
+            fontColor: d.data.popupFontColor || "#1e293b",
+            fontFamily: d.data.popupFontFamily || "sans",
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
   // State machine: "asking" (turant message + buttons) -> "closing"
   const [stage, setStage] = useState("asking");
   const [reaction, setReaction] = useState("");
@@ -230,7 +248,16 @@ function ReminderPopupContent() {
               Task Buddy
             </span>
           </div>
-          <p className="text-center text-sm font-bold leading-snug text-slate-800">
+          <p
+            style={{ color: popupStyle.fontColor }}
+            className={`text-center text-sm font-bold leading-snug ${
+              popupStyle.fontFamily === "serif"
+                ? "font-serif"
+                : popupStyle.fontFamily === "mono"
+                ? "font-mono"
+                : "font-sans"
+            }`}
+          >
             {title}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">

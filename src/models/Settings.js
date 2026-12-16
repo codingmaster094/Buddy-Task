@@ -19,6 +19,25 @@ const SettingsSchema = new mongoose.Schema(
       type: String,
       default: "07:00",
     },
+    popupSize: {
+      type: String,
+      enum: ["small", "medium", "large"],
+      default: "medium",
+    },
+    popupPosition: {
+      type: String,
+      enum: ["bottom-right", "bottom-left", "top-right", "center"],
+      default: "bottom-right",
+    },
+    popupFontColor: {
+      type: String,
+      default: "#1e293b",
+    },
+    popupFontFamily: {
+      type: String,
+      enum: ["sans", "serif", "mono"],
+      default: "sans",
+    },
   },
   { timestamps: true }
 );
