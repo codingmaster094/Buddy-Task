@@ -47,7 +47,7 @@ export default function HeroDemo() {
     setReaction("");
     const vid = videoRef.current;
     if (vid) {
-      vid.currentTime = 0.8;
+      vid.currentTime = 1.2;
       vid.play().catch(() => {});
     }
   }, [activeTask]);
@@ -63,8 +63,8 @@ export default function HeroDemo() {
 
     function renderFrame() {
       if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        if (vid.currentTime < 0.8) {
-          vid.currentTime = 0.8;
+        if (vid.currentTime < 1.2) {
+          vid.currentTime = 1.2;
         } else {
           if (
             canvas.width !== vid.videoWidth ||
@@ -137,6 +137,7 @@ export default function HeroDemo() {
           className="hidden"
         />
         <canvas
+          key={activeTask.id}
           ref={canvasRef}
           className={`h-full w-full object-contain drop-shadow-2xl transition-opacity duration-200 ${
             canvasReady ? "opacity-100" : "opacity-0"
