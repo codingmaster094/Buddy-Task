@@ -258,7 +258,7 @@ export default function Home() {
 
   // Web/Mobile poller (when not running inside Electron)
   useEffect(() => {
-    if (!popupsEnabled) return;
+    if (!popupsEnabled || window.electronAPI) return;
     if (typeof window !== "undefined" && window.paaniBuddy) return;
 
     const interval = setInterval(async () => {
