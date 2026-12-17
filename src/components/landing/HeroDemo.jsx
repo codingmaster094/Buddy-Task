@@ -5,31 +5,31 @@ import { Check, Clock } from "lucide-react";
 
 const TASKS = [
   {
-    id: "water",
-    label: "Water Drinking",
-    emoji: "💧",
-    src: "/clips/doraemon/water.mp4",
-    prompt: "Time for a glass of water!",
-  },
-  {
     id: "lunch",
     label: "Lunch Break",
     emoji: "🍱",
-    src: "/clips/nobita/lunch.mp4",
+    src: "/clips/tom/lunch.mp4",
     prompt: "Lunch time! Step away and eat well.",
+  },
+  {
+    id: "water",
+    label: "Water Drinking",
+    emoji: "💧",
+    src: "/clips/jerry/water.mp4",
+    prompt: "Time for a glass of water!",
   },
   {
     id: "tea",
     label: "Tea Time",
     emoji: "☕",
-    src: "/clips/jerry/water.mp4",
+    src: "/clips/doraemon/tea.mp4",
     prompt: "Take a warm tea break and relax.",
   },
   {
     id: "rest",
     label: "Rest Time",
     emoji: "🛋️",
-    src: "/clips/tom/tea.mp4",
+    src: "/clips/nobita/rest.mp4",
     prompt: "Rest your eyes and stretch gently.",
   },
 ];
