@@ -315,7 +315,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-3">
+            <div className="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
               {/* Windows */}
               <div className="flex flex-col justify-between rounded-2xl border border-teal-200 bg-white p-6 shadow-sm dark:border-teal-900/50 dark:bg-slate-900">
                 <div>
@@ -349,23 +349,6 @@ export default function LandingPage() {
                   className="mt-6 block rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
                 >
                   Download .dmg (v{APP_CONFIG.version})
-                </a>
-              </div>
-
-              {/* Android / Mobile */}
-              <div className="flex flex-col justify-between rounded-2xl border border-teal-200 bg-white p-6 shadow-sm dark:border-teal-900/50 dark:bg-slate-900">
-                <div>
-                  <Smartphone className="h-7 w-7 text-teal-600 dark:text-teal-400" />
-                  <h3 className="mt-3 text-lg font-bold">Android &amp; Mobile</h3>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    Download the native Android .apk or install as a mobile app.
-                  </p>
-                </div>
-                <a
-                  href={APP_CONFIG.androidDownloadUrl}
-                  className="mt-6 block w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-teal-700 hover:text-white"
-                >
-                  Download Android .apk
                 </a>
               </div>
             </div>

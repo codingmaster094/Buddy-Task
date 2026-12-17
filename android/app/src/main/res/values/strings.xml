@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Task Buddy</string>
-    <string name="title_activity_main">Task Buddy</string>
-    <string name="package_name">com.taskbuddy.app</string>
-    <string name="custom_url_scheme">com.taskbuddy.app</string>
-</resources>
