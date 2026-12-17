@@ -21,14 +21,19 @@ function getTaskProgress(task, now) {
 
   let start;
   if (task.intervalMinutes) {
-    start = end - task.intervalMinutes * 60 * 1000;
-  } else {
-    start = task.lastTriggeredAt
-      ? new Date(task.lastTriggeredAt).getTime()
-      : task.createdAt
-      ? new Date(task.createdAt).getTime()
-      : end - 24 * 60 * 60 * 1000;
+    const intervalMs = task.intervalMinutes * 60 * 1000;
+    const base = end - intervalMs;
+    const elapsed = (((now - base) % intervalMs) + intervalMs) % intervalMs;
+    const pct = Math.min(100, Math.max(0, Math.round((elapsed / intervalMs) * 100)));
+    const remaining = formatRemaining(intervalMs - elapsed);
+    return { pct, remaining };
   }
+
+  start = task.lastTriggeredAt
+    ? new Date(task.lastTriggeredAt).getTime()
+    : task.createdAt
+    ? new Date(task.createdAt).getTime()
+    : end - 24 * 60 * 60 * 1000;
 
   const total = Math.max(end - start, 1000);
   const pct = Math.min(100, Math.max(0, Math.round(((now - start) / total) * 100)));
@@ -49,7 +54,7 @@ export default function TaskList({
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15000);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
 
