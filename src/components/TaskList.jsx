@@ -170,18 +170,18 @@ export default function TaskList({
               </p>
 
               {(() => {
-                const progress = getTaskProgress(task, now);
-                if (!progress) return null;
+                const progress = getTaskProgress(task, now) || { pct: 0, remaining: "Scheduled" };
+                if (task.status === "paused") return null;
                 return (
                   <div className="mt-2.5">
                     <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       <span>{progress.remaining}</span>
                       <span>{progress.pct}%</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-teal-500 to-sky-500 transition-all duration-500"
-                        style={{ width: `${progress.pct}%` }}
+                        style={{ width: `${Math.max(4, progress.pct)}%` }}
                       />
                     </div>
                   </div>
