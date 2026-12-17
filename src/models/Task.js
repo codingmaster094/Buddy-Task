@@ -45,6 +45,10 @@ const TaskSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    popupPosition: {
+      type: String,
+      default: "bottom-right",
+    },
     intervalSeconds: {
       type: Number,
       min: 1,

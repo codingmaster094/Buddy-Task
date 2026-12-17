@@ -65,6 +65,7 @@ export default function TaskForm({
 
   const [title, setTitle] = useState(editingTask?.title || "");
   const [dailyTarget, setDailyTarget] = useState(editingTask?.dailyTarget || 1);
+  const [popupPosition, setPopupPosition] = useState(editingTask?.popupPosition || "bottom-right");
   const [categoryId, setCategoryId] = useState(
     editingTask?.categoryId?._id ||
       editingTask?.categoryId ||
@@ -175,6 +176,7 @@ export default function TaskForm({
             : null,
           daysOfWeek,
           dailyTarget: Math.max(1, Number(dailyTarget) || 1),
+          popupPosition,
           categoryId: categoryId || null,
           characterId: characterId || null,
         }),
@@ -516,6 +518,23 @@ export default function TaskForm({
               </div>
             );
           })()}
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Popup Position
+            </label>
+            <select
+              value={popupPosition}
+              onChange={(e) => setPopupPosition(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
+              <option value="bottom-right">Bottom Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="top-right">Top Right</option>
+              <option value="top-left">Top Left</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
 
           <div className="flex gap-2 pt-2">
             <button

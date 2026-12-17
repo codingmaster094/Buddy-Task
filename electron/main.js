@@ -85,7 +85,12 @@ function createOverlayWindow(task, appSettings = null) {
   const { workArea } = screen.getPrimaryDisplay();
   const width = 240;
   const height = 380;
-  const { x, y } = getOverlayCoords(workArea, width, height, appSettings?.popupPosition);
+  const { x, y } = getOverlayCoords(
+    workArea,
+    width,
+    height,
+    task?.popupPosition || appSettings?.popupPosition
+  );
 
   overlayWindow = new BrowserWindow({
     width,
