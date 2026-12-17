@@ -54,7 +54,29 @@ function createMainWindow() {
   });
 }
 
-function createOverlayWindow(task) {
+function getOverlayCoords(workArea, width, height, position) {
+  switch (position) {
+    case "bottom-left":
+      return { x: workArea.x + 16, y: workArea.y + workArea.height - height - 16 };
+    case "top-right":
+      return { x: workArea.x + workArea.width - width - 16, y: workArea.y + 16 };
+    case "top-left":
+      return { x: workArea.x + 16, y: workArea.y + 16 };
+    case "center":
+      return {
+        x: workArea.x + Math.round((workArea.width - width) / 2),
+        y: workArea.y + Math.round((workArea.height - height) / 2),
+      };
+    case "bottom-right":
+    default:
+      return {
+        x: workArea.x + workArea.width - width - 16,
+        y: workArea.y + workArea.height - height - 16,
+      };
+  }
+}
+
+function createOverlayWindow(task, appSettings = null) {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     return; // Prevent duplicate popups
   }
@@ -63,8 +85,7 @@ function createOverlayWindow(task) {
   const { workArea } = screen.getPrimaryDisplay();
   const width = 240;
   const height = 380;
-  const x = workArea.x + workArea.width - width - 16;
-  const y = workArea.y + workArea.height - height - 16;
+  const { x, y } = getOverlayCoords(workArea, width, height, appSettings?.popupPosition);
 
   overlayWindow = new BrowserWindow({
     width,
@@ -209,13 +230,14 @@ async function checkDueTasks() {
   if (Date.now() - lastPopupClosedAt < 30000) return;
 
   try {
+    let appSettings = null;
     const settingsRes = await net.fetch(`${DEV_URL}/api/settings`, {
       session: session.defaultSession,
     });
     if (settingsRes.ok) {
       const sJson = await settingsRes.json();
-      const s = sJson?.data;
-      if (s?.quietHoursEnabled && isInQuietHours(s.quietStart, s.quietEnd)) {
+      appSettings = sJson?.data || null;
+      if (appSettings?.quietHoursEnabled && isInQuietHours(appSettings.quietStart, appSettings.quietEnd)) {
         return; // Skip reminders during Quiet Hours
       }
     }
@@ -259,7 +281,7 @@ async function checkDueTasks() {
       ),
     });
 
-    createOverlayWindow(latestTask);
+    createOverlayWindow(latestTask, appSettings);
   } catch {
     // Silent retry on next interval if Next.js is still starting
   }
