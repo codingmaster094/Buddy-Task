@@ -180,8 +180,11 @@ export default function Home() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
-            💧
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg shadow-teal-500/25">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.2" />
+              <path d="M12 9v4l2.5 1.5" />
+            </svg>
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to Task Buddy
@@ -351,8 +354,11 @@ export default function Home() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
-            💧
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg shadow-teal-500/25">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.2" />
+              <path d="M12 9v4l2.5 1.5" />
+            </svg>
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to Task Buddy
@@ -561,8 +567,11 @@ export default function Home() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
-            💧
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg shadow-teal-500/25">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.2" />
+              <path d="M12 9v4l2.5 1.5" />
+            </svg>
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to Task Buddy
@@ -723,8 +732,11 @@ export default function Home() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
-            💧
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg shadow-teal-500/25">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.2" />
+              <path d="M12 9v4l2.5 1.5" />
+            </svg>
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to Task Buddy
@@ -909,8 +921,11 @@ export default function Home() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
-            💧
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg shadow-teal-500/25">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.2" />
+              <path d="M12 9v4l2.5 1.5" />
+            </svg>
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to Task Buddy
@@ -990,8 +1005,11 @@ export default function Home() {
           <div className="space-y-5">
             {/* Brand */}
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-xl text-white shadow-md shadow-teal-500/20">
-                💧
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-md shadow-teal-500/25">
+                <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fillOpacity="0.22" />
+                  <path d="M12 9v4l2.5 1.5" />
+                </svg>
               </div>
               <div>
                 <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
