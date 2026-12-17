@@ -986,14 +986,19 @@ export default function Home() {
     <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-3 py-5 sm:px-6 sm:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Top App Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sky-100/80 bg-white/90 px-6 py-4 shadow-md backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-              Task Buddy
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Desktop Reminder &amp; Break Assistant
-            </p>
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-teal-100/80 bg-white/90 px-6 py-4 shadow-lg shadow-slate-200/40 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-lg text-white shadow-sm">
+              💧
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+                Task Buddy
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Desktop Reminder &amp; Break Assistant
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
