@@ -8,7 +8,7 @@ const TASKS = [
     id: "lunch",
     label: "Lunch Break",
     emoji: "🍱",
-    src: "/clips/tom/lunch.mp4",
+    src: "/clips/shinchan/lunch.mp4",
     prompt: "Lunch time! Step away and eat well.",
   },
   {
