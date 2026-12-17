@@ -47,7 +47,9 @@ export default function HeroDemo() {
     setReaction("");
     const vid = videoRef.current;
     if (vid) {
-      vid.currentTime = activeTask.src.includes("doraemon") ? 1.2 : 0;
+      const skipIntro =
+        activeTask.src.includes("doraemon") || activeTask.src.includes("shinchan");
+      vid.currentTime = skipIntro ? 1.2 : 0;
       vid.play().catch(() => {});
     }
   }, [activeTask]);
@@ -63,7 +65,9 @@ export default function HeroDemo() {
 
     function renderFrame() {
       if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        if (activeTask.src.includes("doraemon") && vid.currentTime < 1.2) {
+        const skipIntro =
+          activeTask.src.includes("doraemon") || activeTask.src.includes("shinchan");
+        if (skipIntro && vid.currentTime < 1.2) {
           vid.currentTime = 1.2;
         } else {
           if (
