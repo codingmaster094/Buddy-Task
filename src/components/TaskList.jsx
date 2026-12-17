@@ -175,8 +175,8 @@ export default function TaskList({
               </p>
 
               {(() => {
-                if (task.status === "paused" || !task.nextTriggerAt) return null;
-                const end = new Date(task.nextTriggerAt).getTime();
+                if (task.status === "paused" || !task.remindAt) return null;
+                const end = new Date(task.remindAt).getTime();
                 if (Number.isNaN(end)) return null;
 
                 let pct = 0;
