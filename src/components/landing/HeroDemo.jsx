@@ -100,6 +100,12 @@ export default function HeroDemo() {
 
   return (
     <div className="relative mx-auto flex w-full max-w-md flex-col items-center">
+      {/* Preload all tab videos for instant switching */}
+      <div className="hidden" aria-hidden="true">
+        {TASKS.map((t) => (
+          <video key={t.id} src={t.videoSrc} preload="auto" muted playsInline />
+        ))}
+      </div>
       {/* Task Switcher Pills */}
       <div className="mb-3 flex flex-wrap justify-center gap-1.5">
         {TASKS.map((t) => {
