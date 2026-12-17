@@ -180,7 +180,7 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Enter your email to get a 6-digit login code, or sign in with Google.
+            Enter your Gmail address to receive a 6-digit login code.
           </p>
 
           {otpError && (
@@ -241,19 +241,6 @@ export default function Home() {
               </button>
             </form>
           )}
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            <span className="text-xs text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
-          <button
-            onClick={() => signIn("google")}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Continue with Google
-          </button>
         </div>
       </main>
     );
@@ -364,7 +351,7 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Enter your email to get a 6-digit login code, or sign in with Google.
+            Enter your Gmail address to receive a 6-digit login code.
           </p>
 
           {otpError && (
@@ -425,19 +412,6 @@ export default function Home() {
               </button>
             </form>
           )}
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            <span className="text-xs text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
-          <button
-            onClick={() => signIn("google")}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Continue with Google
-          </button>
         </div>
       </main>
     );
@@ -578,7 +552,7 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Enter your email to get a 6-digit login code, or sign in with Google.
+            Enter your Gmail address to receive a 6-digit login code.
           </p>
 
           {otpError && (
@@ -639,19 +613,6 @@ export default function Home() {
               </button>
             </form>
           )}
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            <span className="text-xs text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
-          <button
-            onClick={() => signIn("google")}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Continue with Google
-          </button>
         </div>
       </main>
     );
@@ -753,7 +714,7 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Enter your email to get a 6-digit login code, or sign in with Google.
+            Enter your Gmail address to receive a 6-digit login code.
           </p>
 
           {otpError && (
@@ -814,19 +775,6 @@ export default function Home() {
               </button>
             </form>
           )}
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            <span className="text-xs text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
-          <button
-            onClick={() => signIn("google")}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Continue with Google
-          </button>
         </div>
       </main>
     );
@@ -949,7 +897,7 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Enter your email to get a 6-digit login code, or sign in with Google.
+            Enter your Gmail address to receive a 6-digit login code.
           </p>
 
           {otpError && (
@@ -1010,19 +958,6 @@ export default function Home() {
               </button>
             </form>
           )}
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            <span className="text-xs text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
-          <button
-            onClick={() => signIn("google")}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Continue with Google
-          </button>
         </div>
       </main>
     );
@@ -1081,6 +1016,21 @@ export default function Home() {
             >
               ⚙️ Settings
             </button>
+
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white">
+                {(session.user?.email?.[0] || "U").toUpperCase()}
+              </div>
+              <span className="hidden max-w-[140px] truncate text-xs font-medium text-slate-700 sm:inline dark:text-slate-200">
+                {session.user?.email}
+              </span>
+              <button
+                onClick={() => signOut()}
+                className="rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
+              >
+                Logout
+              </button>
+            </div>
 
             <button
               onClick={() => {
