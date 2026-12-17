@@ -71,7 +71,9 @@ export async function POST(request) {
 
     const task = await Task.create({
       title: parsed.data.title,
-      remindAt: new Date(parsed.data.remindAt), // stored as UTC Date
+      remindAt: parsed.data.intervalMinutes
+        ? new Date()
+        : new Date(parsed.data.remindAt), // stored as UTC Date
       status: "pending",
       intervalMinutes: parsed.data.intervalMinutes ?? null,
       intervalSeconds: parsed.data.intervalSeconds ?? null,
