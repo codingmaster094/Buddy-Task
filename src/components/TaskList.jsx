@@ -183,10 +183,10 @@ export default function TaskList({
                 let remaining = "";
                 if (task.intervalMinutes) {
                   const intervalMs = task.intervalMinutes * 60 * 1000;
-                  const base = end - intervalMs;
-                  const elapsed = (((now - base) % intervalMs) + intervalMs) % intervalMs;
+                  const remainingMs = Math.max(0, end - now);
+                  const elapsed = Math.max(0, intervalMs - remainingMs);
                   pct = Math.min(100, Math.max(0, Math.round((elapsed / intervalMs) * 100)));
-                  remaining = formatRemaining(intervalMs - elapsed);
+                  remaining = formatRemaining(remainingMs);
                 } else {
                   const start = task.lastTriggeredAt
                     ? new Date(task.lastTriggeredAt).getTime()
