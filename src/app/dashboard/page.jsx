@@ -984,114 +984,109 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-3 py-5 sm:px-6 sm:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <div className="mx-auto max-w-5xl space-y-6">
-        {/* Top App Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-teal-100/80 bg-white/90 px-6 py-4 shadow-lg shadow-slate-200/40 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-lg text-white shadow-sm">
-              💧
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-                Task Buddy
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Desktop Reminder &amp; Break Assistant
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Total: {tasks.length}
-              </span>
-              <span className="rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                Active: {activeCount}
-              </span>
-              <span className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                Paused: {pausedCount}
-              </span>
-            </div>
-
-            <button
-              onClick={togglePopups}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                popupsEnabled
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                  : "border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200"
-              }`}
-            >
-              {popupsEnabled ? "🔔 Popups: ON" : "🔕 Popups: OFF"}
-            </button>
-
-            <a
-              href="https://github.com/codingmaster094/Buddy-Task/releases/latest/download/Task.Buddy.Setup.0.1.0.exe"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
-            >
-              💻 Desktop App (.exe)
-            </a>
-
-            <button
-              onClick={() => setSettingsOpen(true)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              ⚙️ Settings
-            </button>
-
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white">
-                {(session.user?.email?.[0] || "U").toUpperCase()}
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-start">
+        {/* Premium Left Sidebar */}
+        <aside className="flex w-full shrink-0 flex-col justify-between gap-5 rounded-3xl border border-teal-100/80 bg-white/95 p-5 shadow-xl shadow-slate-200/50 backdrop-blur-md md:sticky md:top-6 md:w-72 dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-none">
+          <div className="space-y-5">
+            {/* Brand */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-xl text-white shadow-md shadow-teal-500/20">
+                💧
               </div>
-              <span className="hidden max-w-[140px] truncate text-xs font-medium text-slate-700 sm:inline dark:text-slate-200">
-                {session.user?.email}
-              </span>
-              <button
-                onClick={() => signOut()}
-                className="rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
-              >
-                Logout
-              </button>
+              <div>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Task Buddy
+                </h1>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Desktop Break Assistant
+                </p>
+              </div>
             </div>
 
+            {/* Primary CTA */}
             <button
               onClick={() => {
                 setEditingTask(null);
                 setModalOpen(true);
               }}
-              className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
+              className="w-full rounded-2xl bg-gradient-to-r from-teal-600 to-sky-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-teal-500/20 transition hover:from-teal-700 hover:to-sky-700"
             >
               + New Reminder
             </button>
 
-            {session?.user ? (
+            {/* Task Stats */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-800/70">
+                <p className="text-[10px] font-semibold uppercase text-slate-400">Total</p>
+                <p className="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{tasks.length}</p>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 p-2.5 dark:bg-emerald-950/40">
+                <p className="text-[10px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Active</p>
+                <p className="mt-0.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">{activeCount}</p>
+              </div>
+              <div className="rounded-2xl bg-amber-50 p-2.5 dark:bg-amber-950/40">
+                <p className="text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">Paused</p>
+                <p className="mt-0.5 text-sm font-bold text-amber-700 dark:text-amber-300">{pausedCount}</p>
+              </div>
+            </div>
+
+            {/* Sidebar Navigation / Actions */}
+            <div className="space-y-2">
               <button
-                onClick={() => signOut()}
-                title="Sign Out"
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                onClick={togglePopups}
+                className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                  popupsEnabled
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                }`}
               >
-                {session.user.image && (
-                  <img
-                    src={session.user.image}
-                    alt={session.user.name || "User"}
-                    referrerPolicy="no-referrer"
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                )}
-                <span className="hidden sm:inline">Sign Out</span>
+                <span>{popupsEnabled ? "🔔 Web Popups" : "🔕 Web Popups"}</span>
+                <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold dark:bg-slate-900">
+                  {popupsEnabled ? "ON" : "OFF"}
+                </span>
               </button>
-            ) : (
+
               <button
-                onClick={() => signIn("google")}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                onClick={() => setSettingsOpen(true)}
+                className="flex w-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
-                Google Login
+                <span>⚙️</span>
+                <span>Settings</span>
               </button>
-            )}
+
+              <a
+                href="https://github.com/codingmaster094/Buddy-Task/releases/download/0.1.0/Task.Buddy.Setup.0.1.0.exe"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center gap-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300"
+              >
+                <span>💻</span>
+                <span>Download Desktop App</span>
+              </a>
+            </div>
           </div>
-        </header>
+
+          {/* Bottom Profile Card */}
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3 dark:border-slate-700 dark:bg-slate-800/80">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-sky-600 text-xs font-bold text-white">
+                {(session.user?.email?.[0] || "U").toUpperCase()}
+              </div>
+              <span className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                {session.user?.email}
+              </span>
+            </div>
+            <button
+              onClick={() => signOut()}
+              className="shrink-0 rounded-xl bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
+            >
+              Logout
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <div className="min-w-0 flex-1 space-y-6">
 
         {/* Quiet Hours (DND) & Daily Streak Bar */}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1390,6 +1385,7 @@ export default function Home() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </main>
   );
