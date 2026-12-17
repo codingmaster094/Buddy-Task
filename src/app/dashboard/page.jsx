@@ -485,6 +485,15 @@ export default function Home() {
       }
     };
     window.addEventListener("message", onMessage);
+    const silentRefresh = async () => {
+      try {
+        const res = await fetch("/api/tasks");
+        const data = await res.json();
+        if (res.ok && data?.success) setTasks(data.data || []);
+      } catch {}
+    };
+    const refreshTimer = setInterval(silentRefresh, 5000);
+    window.addEventListener("focus", silentRefresh);
     if (status === "loading") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
