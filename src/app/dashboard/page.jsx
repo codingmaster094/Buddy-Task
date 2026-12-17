@@ -276,7 +276,7 @@ export default function Home() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: "triggered" }),
         });
-        setWebPopupTask(latest);
+        setWebPopupTask((prev) => prev || latest);
         if (
           typeof Notification !== "undefined" &&
           Notification.permission === "granted"
