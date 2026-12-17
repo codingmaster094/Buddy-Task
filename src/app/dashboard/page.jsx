@@ -12,6 +12,13 @@ export default function Home() {
   const [otpSent, setOtpSent] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpError, setOtpError] = useState("");
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [toastMsg, setToastMsg] = useState("");
+
+  function showToast(msg) {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(""), 3000);
+  }
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [characters, setCharacters] = useState([]);
@@ -823,6 +830,9 @@ export default function Home() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to delete task.");
       }
+      setDeleteConfirmId(null);
+      await fetchAll();
+      showToast("Task deleted successfully!");
       await fetchAll();
     } catch (err) {
       setError(err.message);
@@ -1167,9 +1177,47 @@ export default function Home() {
             setModalOpen(true);
           }}
           onTogglePause={handleTogglePause}
-          onDelete={handleDelete}
+          onDelete={(id) => setDeleteConfirmId(id)}
           busyId={busyId}
         />
+
+        {/* Delete Confirmation Modal */}
+        {deleteConfirmId && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Delete Task?
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                Are you sure you want to delete this task? This action cannot be undone.
+              </p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmId(null)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === deleteConfirmId}
+                  onClick={() => handleDelete(deleteConfirmId)}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
+                >
+                  {busyId === deleteConfirmId ? "Deleting..." : "Delete"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Success Toast Popup */}
+        {toastMsg && (
+          <div className="fixed bottom-5 right-5 z-50 rounded-2xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-lg">
+            ✅ {toastMsg}
+          </div>
+        )}
 
         {/* Modal for Add / Edit */}
         {modalOpen && (
@@ -1183,9 +1231,11 @@ export default function Home() {
               setEditingTask(null);
             }}
             onSaved={() => {
+              const wasEdit = Boolean(editingTask);
               setModalOpen(false);
               setEditingTask(null);
               fetchAll();
+              showToast(wasEdit ? "Task updated successfully!" : "Task created successfully!");
             }}
           />
         )}
