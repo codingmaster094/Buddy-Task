@@ -24,6 +24,20 @@ const TaskSchema = new mongoose.Schema(
       min: 1,
       default: null,
     },
+    dailyTarget: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    todayCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastCountDate: {
+      type: String,
+      default: "",
+    },
     intervalSeconds: {
       type: Number,
       min: 1,

@@ -13,6 +13,7 @@ export const createTaskSchema = z.object({
     })
     .transform((val) => new Date(val).toISOString()),
   intervalMinutes: z.number().int().min(1).max(1440).nullable().optional(),
+  dailyTarget: z.coerce.number().int().min(1).max(100).optional(),
   intervalSeconds: z.number().int().min(1).max(86400).nullable().optional(),
   daysOfWeek: z.array(z.number().int().min(0).max(6)).optional(),
   categoryId: z.string().nullable().optional(),
@@ -31,6 +32,7 @@ export const updateTaskSchema = z
       .optional(),
     status: z.enum(["pending", "triggered", "completed", "paused"]).optional(),
     intervalMinutes: z.number().int().min(1).max(1440).nullable().optional(),
+  dailyTarget: z.coerce.number().int().min(1).max(100).optional(),
     intervalSeconds: z.number().int().min(1).max(86400).nullable().optional(),
     daysOfWeek: z.array(z.number().int().min(0).max(6)).optional(),
     categoryId: z.string().nullable().optional(),

@@ -76,6 +76,7 @@ export async function POST(request) {
         : new Date(parsed.data.remindAt), // stored as UTC Date
       status: "pending",
       intervalMinutes: parsed.data.intervalMinutes ?? null,
+      dailyTarget: parsed.data.dailyTarget ?? 1,
       intervalSeconds: parsed.data.intervalSeconds ?? null,
       daysOfWeek: parsed.data.daysOfWeek ?? [0, 1, 2, 3, 4, 5, 6],
       categoryId: parsed.data.categoryId || null,
