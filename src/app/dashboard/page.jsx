@@ -1146,13 +1146,13 @@ export default function Home() {
 
           <div className="flex items-center justify-around rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs font-semibold shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
             <span className="text-orange-600 dark:text-orange-400">
-              🔥 Streak: {stats.streakDays}d
+              🔥 {stats.streakDays}d Streak
             </span>
             <span className="text-emerald-600 dark:text-emerald-400">
-              ✅ Today: {stats.todayCount}
+              ✅ {stats.todayCount} Done Today
             </span>
             <span className="text-sky-600 dark:text-sky-400">
-              🏆 Total: {stats.totalCompleted}
+              🏆 {stats.totalCompleted} All-Time
             </span>
           </div>
         </div>
