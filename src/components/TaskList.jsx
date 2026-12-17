@@ -1,5 +1,41 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
+function formatRemaining(ms) {
+  if (ms <= 0) return "Due now";
+  const totalSec = Math.floor(ms / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hrs = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  if (days > 0) return `${days}d ${hrs}h left`;
+  if (hrs > 0) return `${hrs}h ${mins}m left`;
+  if (mins > 0) return `${mins}m left`;
+  return `${totalSec}s left`;
+}
+
+function getTaskProgress(task, now) {
+  if (!task.nextTriggerAt || task.status === "paused") return null;
+  const end = new Date(task.nextTriggerAt).getTime();
+  if (Number.isNaN(end)) return null;
+
+  let start;
+  if (task.intervalMinutes) {
+    start = end - task.intervalMinutes * 60 * 1000;
+  } else {
+    start = task.lastTriggeredAt
+      ? new Date(task.lastTriggeredAt).getTime()
+      : task.createdAt
+      ? new Date(task.createdAt).getTime()
+      : end - 24 * 60 * 60 * 1000;
+  }
+
+  const total = Math.max(end - start, 1000);
+  const pct = Math.min(100, Math.max(0, Math.round(((now - start) / total) * 100)));
+  const remaining = formatRemaining(end - now);
+  return { pct, remaining };
+}
+
 export default function TaskList({
   tasks,
   loading,
@@ -10,6 +46,13 @@ export default function TaskList({
   onDelete,
   busyId,
 }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(id);
+  }, []);
+
   if (loading) {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
@@ -125,6 +168,25 @@ export default function TaskList({
               <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
                 Next: {localTime}
               </p>
+
+              {(() => {
+                const progress = getTaskProgress(task, now);
+                if (!progress) return null;
+                return (
+                  <div className="mt-2.5">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span>{progress.remaining}</span>
+                      <span>{progress.pct}%</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-teal-500 to-sky-500 transition-all duration-500"
+                        style={{ width: `${progress.pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
