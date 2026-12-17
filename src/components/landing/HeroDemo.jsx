@@ -15,21 +15,21 @@ const TASKS = [
     id: "lunch",
     label: "Lunch Break",
     emoji: "🍱",
-    src: "/clips/doraemon/lunch.mp4",
+    src: "/clips/nobita/lunch.mp4",
     prompt: "Lunch time! Step away and eat well.",
   },
   {
     id: "tea",
     label: "Tea Time",
     emoji: "☕",
-    src: "/clips/doraemon/tea.mp4",
+    src: "/clips/jerry/water.mp4",
     prompt: "Take a warm tea break and relax.",
   },
   {
     id: "rest",
     label: "Rest Time",
     emoji: "🛋️",
-    src: "/clips/doraemon/rest.mp4",
+    src: "/clips/tom/tea.mp4",
     prompt: "Rest your eyes and stretch gently.",
   },
 ];
@@ -103,7 +103,7 @@ export default function HeroDemo() {
       {/* Preload all tab videos for instant switching */}
       <div className="hidden" aria-hidden="true">
         {TASKS.map((t) => (
-          <video key={t.id} src={t.videoSrc} preload="auto" muted playsInline />
+          <video key={t.id} src={t.src} preload="auto" muted playsInline />
         ))}
       </div>
       {/* Task Switcher Pills */}
