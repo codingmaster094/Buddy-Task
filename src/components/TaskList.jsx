@@ -175,6 +175,11 @@ export default function TaskList({
               </p>
 
               {(() => {
+                const isWater =
+                  categoryName?.toLowerCase().includes("water") ||
+                  task.title?.toLowerCase().includes("water");
+                if (!isWater) return null;
+
                 const target = Math.max(1, Number(task.dailyTarget) || 1);
                 const todayStr = new Date().toISOString().slice(0, 10);
                 const doneToday =

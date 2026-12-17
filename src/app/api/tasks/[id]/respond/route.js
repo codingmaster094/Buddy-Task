@@ -61,10 +61,14 @@ export async function POST(request, context) {
         ? task.intervalMinutes * 60 * 1000
         : 24 * 60 * 60 * 1000;
       task.remindAt = new Date(now.getTime() + delayMs);
-      task.status = "pending";
       const todayStr = now.toISOString().slice(0, 10);
       task.todayCount = task.lastCountDate === todayStr ? (task.todayCount || 0) + 1 : 1;
       task.lastCountDate = todayStr;
+      if (task.dailyTarget > 1 && task.todayCount >= task.dailyTarget) {
+        task.status = "completed";
+      } else {
+        task.status = "pending";
+      }
       logAction = "completed";
     } else if (action === "snoozed") {
       // Snooze for 5 minutes from now in UTC

@@ -481,19 +481,28 @@ export default function TaskForm({
             </div>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Daily Target (times per day, e.g. 8 glasses)
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={dailyTarget}
-              onChange={(e) => setDailyTarget(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-          </div>
+          {(() => {
+            const selCat = categories.find((c) => c._id === categoryId);
+            const isWater =
+              selCat?.name?.toLowerCase().includes("water") ||
+              title.toLowerCase().includes("water");
+            if (!isWater) return null;
+            return (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Daily Target (glasses per day, e.g. 10)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={dailyTarget}
+                  onChange={(e) => setDailyTarget(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+            );
+          })()}
 
           <div className="flex gap-2 pt-2">
             <button
