@@ -5,7 +5,7 @@ export const APP_CONFIG = {
   url: "https://buddy-task.vercel.app",
   githubUrl: "https://github.com/codingmaster094/Buddy-Task",
   windowsDownloadUrl:
-    "https://github.com/codingmaster094/Buddy-Task/releases/latest/download/Task.Buddy.Setup.0.1.0.exe",
+    "https://github.com/codingmaster094/Buddy-Task/releases/download/0.1.0/Task.Buddy.Setup.0.1.0.exe",
   macDownloadUrl:
     "https://github.com/codingmaster094/Buddy-Task/releases/latest",
 };
