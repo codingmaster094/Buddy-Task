@@ -7,6 +7,11 @@ import TaskList from "@/components/TaskList";
 
 export default function Home() {
   const { data: session, status } = useSession();
+  const [otpEmail, setOtpEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpError, setOtpError] = useState("");
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [characters, setCharacters] = useState([]);
@@ -121,6 +126,49 @@ export default function Home() {
     );
   }
 
+  async function handleSendOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Failed to send code.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch {
+      setOtpError("Network error. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await signIn("email-otp", {
+        email: otpEmail,
+        code: otpCode,
+        redirect: false,
+      });
+      if (res?.error) {
+        setOtpError("Invalid or expired code. Please try again.");
+      }
+    } catch {
+      setOtpError("Verification failed. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -132,11 +180,77 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+            Enter your email to get a 6-digit login code, or sign in with Google.
           </p>
+
+          {otpError && (
+            <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              {otpError}
+            </div>
+          )}
+
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="mt-5 space-y-3 text-left">
+              <input
+                type="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Enter your Gmail address"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Sending code..." : "Send Login Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-3 text-left">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Code sent to <span className="font-semibold text-slate-700 dark:text-slate-200">{otpEmail}</span>
+              </p>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit code"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy || otpCode.length < 6}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Verifying..." : "Verify & Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpError("");
+                }}
+                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400"
+              >
+                Use a different email
+              </button>
+            </form>
+          )}
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            <span className="text-xs text-slate-400">OR</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Continue with Google
           </button>
@@ -196,6 +310,49 @@ export default function Home() {
     );
   }
 
+  async function handleSendOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Failed to send code.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch {
+      setOtpError("Network error. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await signIn("email-otp", {
+        email: otpEmail,
+        code: otpCode,
+        redirect: false,
+      });
+      if (res?.error) {
+        setOtpError("Invalid or expired code. Please try again.");
+      }
+    } catch {
+      setOtpError("Verification failed. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -207,11 +364,77 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+            Enter your email to get a 6-digit login code, or sign in with Google.
           </p>
+
+          {otpError && (
+            <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              {otpError}
+            </div>
+          )}
+
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="mt-5 space-y-3 text-left">
+              <input
+                type="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Enter your Gmail address"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Sending code..." : "Send Login Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-3 text-left">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Code sent to <span className="font-semibold text-slate-700 dark:text-slate-200">{otpEmail}</span>
+              </p>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit code"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy || otpCode.length < 6}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Verifying..." : "Verify & Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpError("");
+                }}
+                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400"
+              >
+                Use a different email
+              </button>
+            </form>
+          )}
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            <span className="text-xs text-slate-400">OR</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Continue with Google
           </button>
@@ -301,6 +524,49 @@ export default function Home() {
     );
   }
 
+  async function handleSendOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Failed to send code.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch {
+      setOtpError("Network error. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await signIn("email-otp", {
+        email: otpEmail,
+        code: otpCode,
+        redirect: false,
+      });
+      if (res?.error) {
+        setOtpError("Invalid or expired code. Please try again.");
+      }
+    } catch {
+      setOtpError("Verification failed. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -312,11 +578,77 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+            Enter your email to get a 6-digit login code, or sign in with Google.
           </p>
+
+          {otpError && (
+            <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              {otpError}
+            </div>
+          )}
+
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="mt-5 space-y-3 text-left">
+              <input
+                type="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Enter your Gmail address"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Sending code..." : "Send Login Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-3 text-left">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Code sent to <span className="font-semibold text-slate-700 dark:text-slate-200">{otpEmail}</span>
+              </p>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit code"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy || otpCode.length < 6}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Verifying..." : "Verify & Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpError("");
+                }}
+                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400"
+              >
+                Use a different email
+              </button>
+            </form>
+          )}
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            <span className="text-xs text-slate-400">OR</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Continue with Google
           </button>
@@ -367,6 +699,49 @@ export default function Home() {
     );
   }
 
+  async function handleSendOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Failed to send code.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch {
+      setOtpError("Network error. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await signIn("email-otp", {
+        email: otpEmail,
+        code: otpCode,
+        redirect: false,
+      });
+      if (res?.error) {
+        setOtpError("Invalid or expired code. Please try again.");
+      }
+    } catch {
+      setOtpError("Verification failed. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -378,11 +753,77 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+            Enter your email to get a 6-digit login code, or sign in with Google.
           </p>
+
+          {otpError && (
+            <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              {otpError}
+            </div>
+          )}
+
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="mt-5 space-y-3 text-left">
+              <input
+                type="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Enter your Gmail address"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Sending code..." : "Send Login Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-3 text-left">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Code sent to <span className="font-semibold text-slate-700 dark:text-slate-200">{otpEmail}</span>
+              </p>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit code"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy || otpCode.length < 6}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Verifying..." : "Verify & Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpError("");
+                }}
+                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400"
+              >
+                Use a different email
+              </button>
+            </form>
+          )}
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            <span className="text-xs text-slate-400">OR</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Continue with Google
           </button>
@@ -454,6 +895,49 @@ export default function Home() {
     );
   }
 
+  async function handleSendOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Failed to send code.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch {
+      setOtpError("Network error. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await signIn("email-otp", {
+        email: otpEmail,
+        code: otpCode,
+        redirect: false,
+      });
+      if (res?.error) {
+        setOtpError("Invalid or expired code. Please try again.");
+      }
+    } catch {
+      setOtpError("Verification failed. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -465,11 +949,77 @@ export default function Home() {
             Welcome to Task Buddy
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+            Enter your email to get a 6-digit login code, or sign in with Google.
           </p>
+
+          {otpError && (
+            <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              {otpError}
+            </div>
+          )}
+
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="mt-5 space-y-3 text-left">
+              <input
+                type="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Enter your Gmail address"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Sending code..." : "Send Login Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-3 text-left">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Code sent to <span className="font-semibold text-slate-700 dark:text-slate-200">{otpEmail}</span>
+              </p>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit code"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy || otpCode.length < 6}
+                className="w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
+              >
+                {otpBusy ? "Verifying..." : "Verify & Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpError("");
+                }}
+                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400"
+              >
+                Use a different email
+              </button>
+            </form>
+          )}
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            <span className="text-xs text-slate-400">OR</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Continue with Google
           </button>
