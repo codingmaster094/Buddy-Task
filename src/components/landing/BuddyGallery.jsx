@@ -46,7 +46,7 @@ export default function BuddyGallery() {
           <img
             src={b.avatar}
             alt={b.name}
-            className="h-20 w-20 rounded-2xl border border-slate-100 object-cover shadow-sm dark:border-slate-700"
+            className="h-24 w-24 rounded-2xl border border-slate-100 bg-white object-contain p-1 shadow-sm dark:border-slate-700"
           />
           <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
             {b.name}
