@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { connectDB } from "@/lib/mongodb";
 import Task from "@/models/Task";
 import "@/models/Category";
@@ -11,13 +13,18 @@ export async function GET(request) {
   if (authError) return authError;
 
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json({ success: true, data: [] }, { status: 200 });
+    }
+
     await connectDB();
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
     const due = searchParams.get("due");
 
-    const filter = {};
+    const filter = { userEmail: session.user.email.toLowerCase() };
     if (status && ["pending", "triggered", "completed"].includes(status)) {
       filter.status = status;
     }
@@ -47,6 +54,14 @@ export async function POST(request) {
   if (authError) return authError;
 
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json().catch(() => null);
     if (!body) {
       return NextResponse.json(
@@ -70,6 +85,7 @@ export async function POST(request) {
     await connectDB();
 
     const task = await Task.create({
+      userEmail: session.user.email.toLowerCase(),
       title: parsed.data.title,
       remindAt: parsed.data.intervalMinutes
         ? new Date()

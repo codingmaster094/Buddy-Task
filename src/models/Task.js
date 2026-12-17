@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 
 const TaskSchema = new mongoose.Schema(
   {
+    userEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      index: true,
+      default: "",
+    },
     title: {
       type: String,
       required: [true, "Task title is required"],
