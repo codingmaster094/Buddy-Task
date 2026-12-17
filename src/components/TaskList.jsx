@@ -175,18 +175,39 @@ export default function TaskList({
               </p>
 
               {(() => {
-                const progress = getTaskProgress(task, now) || { pct: 0, remaining: "Scheduled" };
-                if (task.status === "paused") return null;
+                if (task.status === "paused" || !task.nextTriggerAt) return null;
+                const end = new Date(task.nextTriggerAt).getTime();
+                if (Number.isNaN(end)) return null;
+
+                let pct = 0;
+                let remaining = "";
+                if (task.intervalMinutes) {
+                  const intervalMs = task.intervalMinutes * 60 * 1000;
+                  const base = end - intervalMs;
+                  const elapsed = (((now - base) % intervalMs) + intervalMs) % intervalMs;
+                  pct = Math.min(100, Math.max(0, Math.round((elapsed / intervalMs) * 100)));
+                  remaining = formatRemaining(intervalMs - elapsed);
+                } else {
+                  const start = task.lastTriggeredAt
+                    ? new Date(task.lastTriggeredAt).getTime()
+                    : task.createdAt
+                    ? new Date(task.createdAt).getTime()
+                    : end - 24 * 60 * 60 * 1000;
+                  const total = Math.max(end - start, 1000);
+                  pct = Math.min(100, Math.max(0, Math.round(((now - start) / total) * 100)));
+                  remaining = formatRemaining(end - now);
+                }
+
                 return (
                   <div className="mt-2.5">
                     <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      <span>{progress.remaining}</span>
-                      <span>{progress.pct}%</span>
+                      <span>{remaining}</span>
+                      <span>{pct}%</span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-teal-500 to-sky-500 transition-all duration-500"
-                        style={{ width: `${Math.max(4, progress.pct)}%` }}
+                        style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>
                   </div>
