@@ -6,7 +6,7 @@ import TaskForm from "@/components/TaskForm";
 import TaskList from "@/components/TaskList";
 
 export default function Home() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [characters, setCharacters] = useState([]);
@@ -108,7 +108,44 @@ export default function Home() {
       setInstallPrompt(e);
     };
     window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    if (status === "loading") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading Task Buddy...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
+            💧
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to Task Buddy
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+          </p>
+          <button
+            onClick={() => signIn("google")}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          >
+            Continue with Google
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
   // Web/Mobile poller (when not running inside Electron)
@@ -146,7 +183,44 @@ export default function Home() {
       }
     }, 15000);
 
-    return () => clearInterval(interval);
+    if (status === "loading") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading Task Buddy...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
+            💧
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to Task Buddy
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+          </p>
+          <button
+            onClick={() => signIn("google")}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          >
+            Continue with Google
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return () => clearInterval(interval);
   }, [webPopupTask, popupsEnabled]);
 
   async function handleInstallApp() {
@@ -214,7 +288,44 @@ export default function Home() {
       }
     };
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    if (status === "loading") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading Task Buddy...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
+            💧
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to Task Buddy
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+          </p>
+          <button
+            onClick={() => signIn("google")}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          >
+            Continue with Google
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return () => window.removeEventListener("message", onMessage);
   }, [fetchAll]);
 
   useEffect(() => {
@@ -243,7 +354,44 @@ export default function Home() {
         if (active) setLoading(false);
       });
 
-    return () => {
+    if (status === "loading") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading Task Buddy...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
+            💧
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to Task Buddy
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+          </p>
+          <button
+            onClick={() => signIn("google")}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          >
+            Continue with Google
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return () => {
       active = false;
     };
   }, []);
@@ -293,6 +441,43 @@ export default function Home() {
   const activeCount = tasks.filter((t) => t.status !== "paused").length;
   const pausedCount = tasks.filter((t) => t.status === "paused").length;
 
+  if (status === "loading") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading Task Buddy...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-sky-100 bg-white/95 p-8 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-3xl dark:bg-teal-950/60">
+            💧
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to Task Buddy
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Sign in with your Google account to create tasks, customize your buddy, and receive desktop reminder popups.
+          </p>
+          <button
+            onClick={() => signIn("google")}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          >
+            Continue with Google
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 px-3 py-5 sm:px-6 sm:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -332,20 +517,13 @@ export default function Home() {
             </button>
 
             <a
-              href="https://github.com/codingmaster094/Buddy-Task/releases/download/v1.0.0/Task.Buddy.Setup.0.1.0.exe"
+              href="https://github.com/codingmaster094/Buddy-Task/releases/latest/download/Task.Buddy.Setup.0.1.0.exe"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
             >
               💻 Desktop App (.exe)
             </a>
-
-            <button
-              onClick={handleInstallApp}
-              className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
-            >
-              📲 Mobile App
-            </button>
 
             <button
               onClick={() => setSettingsOpen(true)}
