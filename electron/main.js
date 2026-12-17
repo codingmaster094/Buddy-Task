@@ -8,6 +8,8 @@ const {
   nativeImage,
   screen,
   powerMonitor,
+  net,
+  session,
 } = require("electron");
 const path = require("path");
 
@@ -207,7 +209,9 @@ async function checkDueTasks() {
   if (Date.now() - lastPopupClosedAt < 30000) return;
 
   try {
-    const settingsRes = await fetch(`${DEV_URL}/api/settings`);
+    const settingsRes = await net.fetch(`${DEV_URL}/api/settings`, {
+      session: session.defaultSession,
+    });
     if (settingsRes.ok) {
       const sJson = await settingsRes.json();
       const s = sJson?.data;
@@ -216,7 +220,9 @@ async function checkDueTasks() {
       }
     }
 
-    const res = await fetch(`${DEV_URL}/api/tasks?due=true`);
+    const res = await net.fetch(`${DEV_URL}/api/tasks?due=true`, {
+      session: session.defaultSession,
+    });
     if (!res.ok) return;
 
     const json = await res.json();
