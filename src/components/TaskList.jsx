@@ -115,10 +115,10 @@ export default function TaskList({
         return (
           <div
             key={task._id}
-            className={`flex flex-col justify-between gap-4 rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md dark:bg-slate-900 ${
+            className={`group flex flex-col justify-between gap-4 rounded-3xl border bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300/80 hover:shadow-lg hover:shadow-teal-500/10 dark:bg-slate-900/95 dark:hover:border-teal-700 ${
               isPaused
                 ? "border-amber-200/80 opacity-75 dark:border-amber-900/40"
-                : "border-slate-200/80 dark:border-slate-800"
+                : "border-slate-200/90 dark:border-slate-800"
             }`}
           >
             <div>
