@@ -300,7 +300,20 @@ export default function TaskForm({
 
                   {charDropdownOpen && (
                     <div className="absolute z-20 mt-1.5 max-h-48 w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                      {characters.map((ch) => {
+                      {characters
+                        .filter((ch) => {
+                          const catName =
+                            categories.find((c) => c._id === categoryId)?.name?.toLowerCase() || "";
+                          const charName = (ch.name || "").toLowerCase();
+                          if (catName.includes("rest")) {
+                            return charName.includes("doraemon") || charName.includes("nobita");
+                          }
+                          if (catName.includes("tea")) {
+                            return !charName.includes("jerry");
+                          }
+                          return true;
+                        })
+                        .map((ch) => {
                         const isSel = ch._id === characterId;
                         return (
                           <button
