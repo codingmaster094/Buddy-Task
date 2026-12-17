@@ -181,7 +181,15 @@ export default function TaskList({
 
                 let pct = 0;
                 let remaining = "";
-                if (task.intervalMinutes) {
+                const isSnoozed = task.status === "snoozed";
+
+                if (isSnoozed) {
+                  const snoozeMs = 5 * 60 * 1000;
+                  const remainingMs = Math.max(0, end - now);
+                  const elapsed = Math.max(0, snoozeMs - remainingMs);
+                  pct = Math.min(100, Math.max(0, Math.round((elapsed / snoozeMs) * 100)));
+                  remaining = `Snooze: ${formatRemaining(remainingMs)}`;
+                } else if (task.intervalMinutes) {
                   const intervalMs = task.intervalMinutes * 60 * 1000;
                   const remainingMs = Math.max(0, end - now);
                   const elapsed = Math.max(0, intervalMs - remainingMs);
@@ -206,7 +214,11 @@ export default function TaskList({
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-teal-500 to-sky-500 transition-all duration-500"
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          isSnoozed
+                            ? "bg-gradient-to-r from-amber-500 to-orange-500"
+                            : "bg-gradient-to-r from-teal-500 to-sky-500"
+                        }`}
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>
